@@ -1,4 +1,13 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from 'react'
 import type { WidthMode } from './types'
 
 export interface SideMenuContextValue {
@@ -9,6 +18,11 @@ export interface SideMenuContextValue {
   activeAncestorIds: Set<string>
   registerNode: (id: string, parentId: string | null) => void
   unregisterNode: (id: string) => void
+  // Only one manually-opened SubMenu at a time — opening a new one evicts the previous
+  // one immediately, instead of waiting out its hover-close delay (which caused two
+  // flyouts to render at once while the cursor moved from one trigger to the next).
+  openSubMenuId: string | null
+  setOpenSubMenuId: Dispatch<SetStateAction<string | null>>
 }
 
 const SideMenuContext = createContext<SideMenuContextValue | null>(null)
@@ -57,6 +71,30 @@ export function SideMenuProvider({
   // State, not a ref: safe to read during render, and registering/unregistering a node
   // naturally triggers the recompute below (covers deep-linking into a nested item too).
   const [parentMap, setParentMap] = useState<Map<string, string | null>>(() => new Map())
+  const [openSubMenuId, setOpenSubMenuId] = useState<string | null>(null)
+  // Which (activeId, its resolved parent) pair openSubMenuId is currently synced to.
+  // `undefined` parent means "not resolved yet" — never matches a real parentMap lookup
+  // (which is `null` for a resolved top-level item), so the very first render always
+  // attempts a sync too (covers deep-linking).
+  const [resolvedForActiveId, setResolvedForActiveId] = useState<string | null | undefined>(
+    undefined,
+  )
+  const [resolvedParent, setResolvedParent] = useState<string | null | undefined>(undefined)
+
+  // Exactly one SubMenu should ever be expanded: whichever contains activeId. Re-derive this
+  // only when activeId changes, or when activeId's own parent changes (the tree restructured
+  // around the same active item) — not on every unrelated parentMap update, or a manual
+  // toggle would get clobbered the next time some unrelated item registers.
+  {
+    const parent = activeId ? parentMap.get(activeId) : null
+    if (parent !== undefined && (activeId !== resolvedForActiveId || parent !== resolvedParent)) {
+      setResolvedForActiveId(activeId)
+      setResolvedParent(parent)
+      // A SubMenu can be its own activeId (it's independently selectable, not just a
+      // disclosure trigger) — with no parent to open instead, it should open itself.
+      setOpenSubMenuId(parent ?? activeId)
+    }
+  }
 
   const registerNode = useCallback((id: string, parentId: string | null) => {
     setParentMap((prev) => new Map(prev).set(id, parentId))
@@ -81,8 +119,19 @@ export function SideMenuProvider({
       activeAncestorIds,
       registerNode,
       unregisterNode,
+      openSubMenuId,
+      setOpenSubMenuId,
     }),
-    [activeId, widthMode, setWidthMode, isMobile, activeAncestorIds, registerNode, unregisterNode],
+    [
+      activeId,
+      widthMode,
+      setWidthMode,
+      isMobile,
+      activeAncestorIds,
+      registerNode,
+      unregisterNode,
+      openSubMenuId,
+    ],
   )
 
   return <SideMenuContext.Provider value={value}>{children}</SideMenuContext.Provider>

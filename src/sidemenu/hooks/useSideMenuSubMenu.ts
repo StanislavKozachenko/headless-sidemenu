@@ -6,7 +6,7 @@ import {
   autoUpdate,
   type Placement,
 } from '@floating-ui/react-dom'
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, type KeyboardEvent } from 'react'
 import { useSideMenuContext } from '../context'
 import { useNodeRegistration } from './useNodeRegistration'
 import { HOVER_CLOSE_DELAY_MS } from '../constants'
@@ -27,16 +27,16 @@ export function useSideMenuSubMenu(
   onSelect?: (id: string) => void,
   placement: Placement = 'right-start',
 ): UseSideMenuSubMenuResult {
-  const { activeId, widthMode, isMobile, activeAncestorIds } =
+  const { activeId, widthMode, isMobile, activeAncestorIds, openSubMenuId, setOpenSubMenuId } =
     useSideMenuContext('useSideMenuSubMenu')
   useNodeRegistration(id)
 
   const isActive = activeId === id
   const hasActiveDescendant = activeAncestorIds.has(id)
 
-  const [userOpen, setUserOpen] = useState(false)
-  // Auto-expand only applies to the wide inline accordion; narrow/mobile flyouts open on demand.
-  const isExpanded = userOpen || (widthMode === 'wide' && hasActiveDescendant)
+  // openSubMenuId is the single source of truth — the provider keeps it synced to whichever
+  // SubMenu contains activeId, and manual open/close (below) updates it directly too.
+  const isExpanded = openSubMenuId === id
 
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(closeTimeoutRef.current), [])
@@ -50,13 +50,15 @@ export function useSideMenuSubMenu(
 
   const open = useCallback(() => {
     clearTimeout(closeTimeoutRef.current)
-    setUserOpen(true)
-  }, [])
+    setOpenSubMenuId(id)
+  }, [id, setOpenSubMenuId])
 
   const close = useCallback(() => {
     clearTimeout(closeTimeoutRef.current)
-    setUserOpen(false)
-  }, [])
+    // Only clear if we're still the open one — a stale close-timeout shouldn't be able to
+    // evict a different SubMenu that opened in the meantime.
+    setOpenSubMenuId((prev) => (prev === id ? null : prev))
+  }, [id, setOpenSubMenuId])
 
   const scheduleClose = useCallback(() => {
     clearTimeout(closeTimeoutRef.current)
@@ -116,10 +118,16 @@ export function useSideMenuSubMenu(
 
   // Wide mode renders inline, mobile is a consumer-drawn bottom sheet — floating-ui
   // placement only applies to the narrow flyout.
+  // The flyout sits a few pixels away from the trigger — without its own hover handlers,
+  // moving the cursor off the trigger toward it would schedule a close before the cursor
+  // ever arrives, making the flyout unreachable.
   const contentProps: SubMenuContentProps = {
     'aria-hidden': widthMode === 'wide' ? !isExpanded : undefined,
+    'data-width-mode': widthMode,
     ref: refs.setFloating,
     style: widthMode === 'narrow' && !isMobile ? floatingStyles : undefined,
+    onMouseEnter: handleMouseEnter,
+    onMouseLeave: handleMouseLeave,
   }
 
   const shouldMountContent = widthMode === 'wide' || isExpanded

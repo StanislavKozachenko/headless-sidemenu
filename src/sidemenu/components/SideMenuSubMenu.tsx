@@ -8,6 +8,7 @@ export function SideMenuSubMenu({
   trigger,
   children,
   placement,
+  contentClassName,
 }: SideMenuSubMenuProps) {
   const { state, triggerProps, shouldMountContent, contentProps } = useSideMenuSubMenu(
     id,
@@ -20,7 +21,9 @@ export function SideMenuSubMenu({
       {typeof trigger === 'function' ? trigger(state, triggerProps) : trigger}
       {shouldMountContent && (
         <AncestryProvider value={id}>
-          <ul {...contentProps}>{children}</ul>
+          <ul {...contentProps} className={contentClassName}>
+            {children}
+          </ul>
         </AncestryProvider>
       )}
     </li>

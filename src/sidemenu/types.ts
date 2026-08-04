@@ -36,8 +36,13 @@ export interface SubMenuTriggerProps {
 
 export interface SubMenuContentProps {
   'aria-hidden'?: boolean
+  // Static `children` can't read live render-prop state, so widthMode is exposed as a data
+  // attribute — a CSS selector hook for narrow-flyout-only vs. wide-inline-only styling.
+  'data-width-mode': WidthMode
   ref: RefCallback<HTMLElement>
   style?: CSSProperties
+  onMouseEnter: MouseEventHandler
+  onMouseLeave: MouseEventHandler
 }
 
 export interface SideMenuProps {
@@ -65,4 +70,6 @@ export interface SideMenuSubMenuProps {
   children: ReactNode
   /** Flyout position in narrow mode (default: 'right-start'). */
   placement?: Placement
+  /** className for the content `<ul>` — use the `data-width-mode` attribute to style per mode. */
+  contentClassName?: string
 }
