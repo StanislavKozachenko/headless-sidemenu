@@ -1,0 +1,128 @@
+import {
+  useFloating,
+  offset,
+  flip,
+  shift,
+  autoUpdate,
+  type Placement,
+} from '@floating-ui/react-dom'
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useSideMenuContext } from '../context'
+import { useNodeRegistration } from './useNodeRegistration'
+import { HOVER_CLOSE_DELAY_MS } from '../constants'
+import type { ItemRenderState, SubMenuContentProps, SubMenuTriggerProps } from '../types'
+
+export interface UseSideMenuSubMenuResult {
+  state: ItemRenderState
+  isExpanded: boolean
+  // Wide mode must stay mounted even when collapsed: a collapsed child still needs to be
+  // able to register itself as the active item so its parent knows to auto-expand.
+  shouldMountContent: boolean
+  triggerProps: SubMenuTriggerProps
+  contentProps: SubMenuContentProps
+}
+
+export function useSideMenuSubMenu(
+  id: string,
+  onSelect?: (id: string) => void,
+  placement: Placement = 'right-start',
+): UseSideMenuSubMenuResult {
+  const { activeId, widthMode, isMobile, activeAncestorIds } =
+    useSideMenuContext('useSideMenuSubMenu')
+  useNodeRegistration(id)
+
+  const isActive = activeId === id
+  const hasActiveDescendant = activeAncestorIds.has(id)
+
+  const [userOpen, setUserOpen] = useState(false)
+  // Auto-expand only applies to the wide inline accordion; narrow/mobile flyouts open on demand.
+  const isExpanded = userOpen || (widthMode === 'wide' && hasActiveDescendant)
+
+  const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(closeTimeoutRef.current), [])
+
+  const middleware = useMemo(() => [offset(8), flip(), shift({ padding: 8 })], [])
+  const { refs, floatingStyles } = useFloating({
+    placement,
+    whileElementsMounted: autoUpdate,
+    middleware,
+  })
+
+  const open = useCallback(() => {
+    clearTimeout(closeTimeoutRef.current)
+    setUserOpen(true)
+  }, [])
+
+  const close = useCallback(() => {
+    clearTimeout(closeTimeoutRef.current)
+    setUserOpen(false)
+  }, [])
+
+  const scheduleClose = useCallback(() => {
+    clearTimeout(closeTimeoutRef.current)
+    closeTimeoutRef.current = setTimeout(close, HOVER_CLOSE_DELAY_MS)
+  }, [close])
+
+  const toggle = useCallback(() => {
+    if (isExpanded) close()
+    else open()
+  }, [isExpanded, open, close])
+
+  const handleTriggerClick = useCallback(() => {
+    // A real mouse click is preceded by a hover, which already opened a narrow/mobile flyout —
+    // toggling on click there would immediately close what hover just opened. Wide mode has no
+    // hover-open, so click is the only way to toggle its inline accordion.
+    if (widthMode === 'wide') toggle()
+    else open()
+    onSelect?.(id)
+  }, [widthMode, toggle, open, onSelect, id])
+
+  const handleTriggerKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        toggle()
+        onSelect?.(id)
+      } else if (e.key === 'Escape' && isExpanded) {
+        e.preventDefault()
+        close()
+        // Return focus to the trigger — outside-click closes skip this, focus already moved.
+        ;(refs.reference.current as HTMLElement | null)?.focus()
+      }
+    },
+    [isExpanded, close, toggle, onSelect, id, refs.reference],
+  )
+
+  const handleMouseEnter = useCallback(() => {
+    if (widthMode === 'narrow') open()
+  }, [widthMode, open])
+
+  const handleMouseLeave = useCallback(() => {
+    if (widthMode === 'narrow') scheduleClose()
+  }, [widthMode, scheduleClose])
+
+  const state: ItemRenderState = { isActive, hasActiveDescendant, widthMode, isMobile }
+
+  const triggerProps: SubMenuTriggerProps = {
+    'aria-expanded': isExpanded,
+    'aria-haspopup': widthMode === 'narrow' ? 'true' : undefined,
+    tabIndex: 0,
+    ref: refs.setReference,
+    onClick: handleTriggerClick,
+    onKeyDown: handleTriggerKeyDown,
+    onMouseEnter: handleMouseEnter,
+    onMouseLeave: handleMouseLeave,
+  }
+
+  // Wide mode renders inline, mobile is a consumer-drawn bottom sheet — floating-ui
+  // placement only applies to the narrow flyout.
+  const contentProps: SubMenuContentProps = {
+    'aria-hidden': widthMode === 'wide' ? !isExpanded : undefined,
+    ref: refs.setFloating,
+    style: widthMode === 'narrow' && !isMobile ? floatingStyles : undefined,
+  }
+
+  const shouldMountContent = widthMode === 'wide' || isExpanded
+
+  return { state, isExpanded, shouldMountContent, triggerProps, contentProps }
+}
