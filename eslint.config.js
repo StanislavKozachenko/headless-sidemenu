@@ -44,6 +44,8 @@ export default tseslint.config([
           ],
         },
       ],
+      // Context + hooks + provider intentionally share files here — not app UI, no HMR concern.
+      'react-refresh/only-export-components': 'off',
     },
   },
   eslintConfigPrettier,
