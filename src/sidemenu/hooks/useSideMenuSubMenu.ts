@@ -15,9 +15,6 @@ import type { ItemRenderState, SubMenuContentProps, SubMenuTriggerProps } from '
 export interface UseSideMenuSubMenuResult {
   state: ItemRenderState
   isExpanded: boolean
-  // Wide mode must stay mounted even when collapsed: a collapsed child still needs to be
-  // able to register itself as the active item so its parent knows to auto-expand.
-  shouldMountContent: boolean
   triggerProps: SubMenuTriggerProps
   contentProps: SubMenuContentProps
 }
@@ -132,13 +129,13 @@ export function useSideMenuSubMenu(
     onMouseLeave: handleMouseLeave,
   }
 
-  // Wide mode renders inline, mobile is a consumer-drawn bottom sheet — floating-ui
-  // placement only applies to the narrow flyout.
-  // The flyout sits a few pixels away from the trigger — without its own hover handlers,
-  // moving the cursor off the trigger toward it would schedule a close before the cursor
-  // ever arrives, making the flyout unreachable.
+  // Content always stays mounted (hidden via aria-hidden + CSS when collapsed) in every mode —
+  // a collapsed child still needs to be able to register itself as the active item so its
+  // parent's hasActiveDescendant/highlight works even before the flyout/sheet is ever opened.
+  // Wide mode renders inline; mobile is a consumer-drawn bottom sheet — floating-ui placement
+  // only applies to the narrow-desktop flyout.
   const contentProps: SubMenuContentProps = {
-    'aria-hidden': widthMode === 'wide' ? !isExpanded : undefined,
+    'aria-hidden': !isExpanded,
     'data-width-mode': widthMode,
     'data-mobile': isMobile ? 'true' : undefined,
     ref: refs.setFloating,
@@ -147,7 +144,5 @@ export function useSideMenuSubMenu(
     onMouseLeave: handleMouseLeave,
   }
 
-  const shouldMountContent = widthMode === 'wide' || isExpanded
-
-  return { state, isExpanded, shouldMountContent, triggerProps, contentProps }
+  return { state, isExpanded, triggerProps, contentProps }
 }
