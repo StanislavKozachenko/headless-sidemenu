@@ -65,19 +65,33 @@ export function useSideMenuSubMenu(
     closeTimeoutRef.current = setTimeout(close, HOVER_CLOSE_DELAY_MS)
   }, [close])
 
+  // Popups (narrow flyout, mobile sheet) close on an outside click. Wide mode's accordion is
+  // inline content, not a popup, so it's exempt.
+  useEffect(() => {
+    if (!isExpanded || widthMode === 'wide') return
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node
+      if (refs.reference.current instanceof Node && refs.reference.current.contains(target)) return
+      if (refs.floating.current instanceof Node && refs.floating.current.contains(target)) return
+      close()
+    }
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => document.removeEventListener('pointerdown', handlePointerDown)
+  }, [isExpanded, widthMode, close, refs.reference, refs.floating])
+
   const toggle = useCallback(() => {
     if (isExpanded) close()
     else open()
   }, [isExpanded, open, close])
 
   const handleTriggerClick = useCallback(() => {
-    // A real mouse click is preceded by a hover, which already opened a narrow/mobile flyout —
-    // toggling on click there would immediately close what hover just opened. Wide mode has no
-    // hover-open, so click is the only way to toggle its inline accordion.
-    if (widthMode === 'wide') toggle()
+    // A real mouse click is preceded by a hover, which already opened a narrow flyout —
+    // toggling on click there would immediately close what hover just opened. Wide mode's
+    // accordion and mobile's bottom sheet have no hover precursor, so tap/click there toggles.
+    if (widthMode === 'wide' || isMobile) toggle()
     else open()
     onSelect?.(id)
-  }, [widthMode, toggle, open, onSelect, id])
+  }, [widthMode, isMobile, toggle, open, onSelect, id])
 
   const handleTriggerKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -96,12 +110,14 @@ export function useSideMenuSubMenu(
   )
 
   const handleMouseEnter = useCallback(() => {
-    if (widthMode === 'narrow') open()
-  }, [widthMode, open])
+    // Mobile has no real hover — a userEvent/browser synthetic hover-before-click would open
+    // it right before the click's own toggle immediately closed it again.
+    if (widthMode === 'narrow' && !isMobile) open()
+  }, [widthMode, isMobile, open])
 
   const handleMouseLeave = useCallback(() => {
-    if (widthMode === 'narrow') scheduleClose()
-  }, [widthMode, scheduleClose])
+    if (widthMode === 'narrow' && !isMobile) scheduleClose()
+  }, [widthMode, isMobile, scheduleClose])
 
   const state: ItemRenderState = { isActive, hasActiveDescendant, widthMode, isMobile }
 
@@ -124,6 +140,7 @@ export function useSideMenuSubMenu(
   const contentProps: SubMenuContentProps = {
     'aria-hidden': widthMode === 'wide' ? !isExpanded : undefined,
     'data-width-mode': widthMode,
+    'data-mobile': isMobile ? 'true' : undefined,
     ref: refs.setFloating,
     style: widthMode === 'narrow' && !isMobile ? floatingStyles : undefined,
     onMouseEnter: handleMouseEnter,

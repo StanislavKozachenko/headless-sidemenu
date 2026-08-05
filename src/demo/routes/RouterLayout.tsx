@@ -12,7 +12,7 @@ export function RouterLayout() {
         activeId={pathToId(location.pathname)}
         onNavigate={(id) => navigate(ID_TO_PATH[id])}
       />
-      <main className="flex-1 overflow-y-auto p-8">
+      <main className="flex-1 overflow-y-auto p-8 pb-20 md:pb-8">
         <Outlet />
       </main>
     </div>

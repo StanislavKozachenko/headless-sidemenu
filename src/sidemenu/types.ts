@@ -36,9 +36,10 @@ export interface SubMenuTriggerProps {
 
 export interface SubMenuContentProps {
   'aria-hidden'?: boolean
-  // Static `children` can't read live render-prop state, so widthMode is exposed as a data
-  // attribute — a CSS selector hook for narrow-flyout-only vs. wide-inline-only styling.
+  // Static `children` can't read live render-prop state, so widthMode/isMobile are exposed as
+  // data attributes — CSS selector hooks for narrow-flyout vs. wide-inline vs. mobile-sheet styling.
   'data-width-mode': WidthMode
+  'data-mobile'?: 'true'
   ref: RefCallback<HTMLElement>
   style?: CSSProperties
   onMouseEnter: MouseEventHandler
