@@ -31,20 +31,24 @@ Other scripts: `npm run build`, `npm test`, `npm run lint`, `npm run typecheck`,
 ```tsx
 import { SideMenu } from './sidemenu'
 
-;<SideMenu activeId={activeId} onWidthModeChange={setWidthMode}>
-  <SideMenu.Item id="trends" onSelect={setActiveId}>
-    {(state, itemProps) => <button {...itemProps}>Trends</button>}
-  </SideMenu.Item>
+function App() {
+  return (
+    <SideMenu activeId={activeId} onWidthModeChange={setWidthMode}>
+      <SideMenu.Item id="trends" onSelect={setActiveId}>
+        {(state, itemProps) => <button {...itemProps}>Trends</button>}
+      </SideMenu.Item>
 
-  <SideMenu.SubMenu
-    id="clients"
-    trigger={(state, triggerProps) => <button {...triggerProps}>Clients</button>}
-  >
-    <SideMenu.Item id="clients-list" onSelect={setActiveId}>
-      {(state, itemProps) => <button {...itemProps}>List</button>}
-    </SideMenu.Item>
-  </SideMenu.SubMenu>
-</SideMenu>
+      <SideMenu.SubMenu
+        id="clients"
+        trigger={(state, triggerProps) => <button {...triggerProps}>Clients</button>}
+      >
+        <SideMenu.Item id="clients-list" onSelect={setActiveId}>
+          {(state, itemProps) => <button {...itemProps}>List</button>}
+        </SideMenu.Item>
+      </SideMenu.SubMenu>
+    </SideMenu>
+  )
+}
 ```
 
 `activeId` is the only piece of state the menu needs from outside — drive it from `useLocation()`,
