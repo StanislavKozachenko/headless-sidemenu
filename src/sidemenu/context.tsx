@@ -90,9 +90,14 @@ export function SideMenuProvider({
     if (parent !== undefined && (activeId !== resolvedForActiveId || parent !== resolvedParent)) {
       setResolvedForActiveId(activeId)
       setResolvedParent(parent)
-      // A SubMenu can be its own activeId (it's independently selectable, not just a
-      // disclosure trigger) — with no parent to open instead, it should open itself.
-      setOpenSubMenuId(parent ?? activeId)
+      if (isMobile) {
+        // Mobile sheets never auto-open from navigation or a deep link on mount — only an
+        // explicit tap on a trigger opens one (that tap sets openSubMenuId itself, before
+        // its own onSelect changes activeId, so this only ever needs to close, never open).
+        if (parent !== null && parent === openSubMenuId) setOpenSubMenuId(null)
+      } else {
+        setOpenSubMenuId(parent ?? activeId)
+      }
     }
   }
 
