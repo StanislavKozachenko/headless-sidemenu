@@ -14,6 +14,10 @@ function mockMobile(matches: boolean) {
     }) as unknown as MediaQueryList) as typeof window.matchMedia
 }
 
+function contentOf(label: string) {
+  return screen.getByText(label).closest('ul')
+}
+
 describe('mobile', () => {
   afterEach(() => {
     mockMobile(false)
@@ -43,9 +47,9 @@ describe('mobile', () => {
     )
     const trigger = screen.getByText('Parent')
     await user.click(trigger)
-    expect(screen.getByText('Child')).toBeInTheDocument()
+    expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'false')
     await user.click(trigger)
-    expect(screen.queryByText('Child')).not.toBeInTheDocument()
+    expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('selecting an item inside the sheet closes it, unlike desktop wide mode', async () => {
@@ -68,7 +72,7 @@ describe('mobile', () => {
     render(<Menu />)
     await user.click(screen.getByText('Parent'))
     await user.click(screen.getByText('Child'))
-    expect(screen.queryByText('Child')).not.toBeInTheDocument()
+    expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('a SubMenu with its own onSelect stays open after tapping its own trigger', async () => {
@@ -94,7 +98,7 @@ describe('mobile', () => {
     await user.click(screen.getByText('Parent'))
     // Tapping the trigger both opens the sheet and makes the SubMenu itself active — that
     // activeId change must not immediately re-close the sheet it just opened.
-    expect(screen.getByText('Child')).toBeInTheDocument()
+    expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'false')
   })
 
   it('does not auto-open a sheet on mount, even when activeId is a deep link to a SubMenu itself', () => {
@@ -106,6 +110,6 @@ describe('mobile', () => {
         </SideMenu.SubMenu>
       </SideMenu>,
     )
-    expect(screen.queryByText('Child')).not.toBeInTheDocument()
+    expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'true')
   })
 })

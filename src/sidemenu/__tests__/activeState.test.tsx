@@ -37,4 +37,24 @@ describe('active state', () => {
     expect(screen.getByText('Parent')).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText('Child 1')).toHaveAttribute('aria-current', 'page')
   })
+
+  it('reports hasActiveDescendant for a collapsed narrow SubMenu too (not just wide/expanded)', () => {
+    // A narrow flyout starts collapsed — its children must still register themselves so the
+    // parent's highlight (hasActiveDescendant) works before the flyout is ever opened.
+    render(
+      <SideMenu activeId="child1" defaultWidthMode="narrow">
+        <SideMenu.SubMenu
+          id="parent"
+          trigger={(state, p) => (
+            <button {...p} data-has-descendant={state.hasActiveDescendant}>
+              Parent
+            </button>
+          )}
+        >
+          <SideMenu.Item id="child1">{(_, p) => <button {...p}>Child 1</button>}</SideMenu.Item>
+        </SideMenu.SubMenu>
+      </SideMenu>,
+    )
+    expect(screen.getByText('Parent')).toHaveAttribute('data-has-descendant', 'true')
+  })
 })
