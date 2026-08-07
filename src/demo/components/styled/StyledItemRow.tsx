@@ -1,5 +1,5 @@
 import { useState, type ComponentType } from 'react'
-import type { ItemProps, ItemRenderState } from '../../sidemenu'
+import type { ItemProps, ItemRenderState } from '../../../sidemenu'
 
 interface StyledItemRowProps {
   state: ItemRenderState

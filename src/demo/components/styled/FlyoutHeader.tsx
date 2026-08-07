@@ -1,4 +1,4 @@
-import { useSideMenu } from '../../sidemenu'
+import { useSideMenu } from '../../../sidemenu'
 
 export function FlyoutHeader({ label }: { label: string }) {
   const { widthMode } = useSideMenu()

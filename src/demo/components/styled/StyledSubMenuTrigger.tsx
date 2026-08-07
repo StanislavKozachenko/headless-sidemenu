@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import type { ItemRenderState, SubMenuTriggerProps } from '../../sidemenu'
+import type { ItemRenderState, SubMenuTriggerProps } from '../../../sidemenu'
 
 interface StyledSubMenuTriggerProps {
   state: ItemRenderState

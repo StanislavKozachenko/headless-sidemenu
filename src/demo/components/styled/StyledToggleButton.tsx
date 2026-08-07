@@ -1,5 +1,5 @@
 import { ChevronsLeft, ChevronsRight } from 'lucide-react'
-import type { WidthMode } from '../../sidemenu'
+import type { WidthMode } from '../../../sidemenu'
 
 interface StyledToggleButtonProps {
   widthMode: WidthMode

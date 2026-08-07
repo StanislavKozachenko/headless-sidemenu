@@ -52,8 +52,11 @@ function App() {
 ```
 
 `activeId` is the only piece of state the menu needs from outside — drive it from `useLocation()`,
-`useState`, or anywhere else. See `src/demo/components/AppSideMenu.tsx` for the full styled example,
-shared by both the React Router and plain-`useState` demos.
+`useState`, or anywhere else. `src/demo/components/AppSideMenu.tsx` is the full styled example for
+the plain-`useState` demo. The React Router demo goes a step further: `src/demo/components/router-menu`
+wraps `SideMenu` in a product-level `RouterMenu` that owns `useLocation`/`useNavigate` itself, so
+`RouterLayout` just writes `<RouterMenu.Item to="/clients/list" label="List" />` — no ids, no router
+hooks, no manual path map.
 
 ## Project structure
 
@@ -65,7 +68,10 @@ src/
 │   ├── context.tsx       # shared state (active/width-mode/registry)
 │   └── __tests__/
 └── demo/                 # styled consumer — Tailwind + React Router live here
-    ├── components/       # AppSideMenu and its styled rows
+    ├── components/
+    │   ├── router-menu/   # RouterMenu — owns the React Router integration
+    │   ├── styled/        # shared presentational rows/buttons
+    │   └── AppSideMenu.tsx  # plain-useState demo composition
     ├── routes/           # router config + pages
     └── PlainStateDemo.tsx
 ```
