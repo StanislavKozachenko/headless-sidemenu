@@ -17,7 +17,13 @@ export function RouterMenuItem({ to, label, icon }: RouterMenuItemProps) {
   return (
     <SideMenu.Item id={to} onSelect={() => navigate(to)}>
       {(state, itemProps) => (
-        <StyledItemRow state={state} itemProps={itemProps} label={label} icon={icon} indent={indent} />
+        <StyledItemRow
+          state={state}
+          itemProps={itemProps}
+          label={label}
+          icon={icon}
+          indent={indent}
+        />
       )}
     </SideMenu.Item>
   )
