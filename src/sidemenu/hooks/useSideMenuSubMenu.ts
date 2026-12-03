@@ -6,7 +6,15 @@ import {
   autoUpdate,
   type Placement,
 } from '@floating-ui/react-dom'
-import { useCallback, useEffect, useMemo, useRef, type KeyboardEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  type FocusEvent,
+  type KeyboardEvent,
+} from 'react'
 import { useSideMenuContext } from '../context'
 import { useNodeRegistration } from './useNodeRegistration'
 import { HOVER_CLOSE_DELAY_MS } from '../constants'
@@ -27,6 +35,9 @@ export function useSideMenuSubMenu(
   const { activeId, widthMode, isMobile, activeAncestorIds, openSubMenuId, setOpenSubMenuId } =
     useSideMenuContext('useSideMenuSubMenu')
   useNodeRegistration(id)
+  // Ties the trigger to its content (aria-controls) — `id` itself is caller-supplied and isn't
+  // guaranteed to be a valid/unique DOM id (RouterMenu uses route paths, for one).
+  const contentId = useId()
 
   const isActive = activeId === id
   const hasActiveDescendant = activeAncestorIds.has(id)
@@ -106,6 +117,34 @@ export function useSideMenuSubMenu(
     [isExpanded, close, toggle, onSelect, id, refs.reference],
   )
 
+  // Escape has to work from the items too, not only while the trigger itself has focus —
+  // keydown bubbles up here from whatever is focused inside the content.
+  const handleContentKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !isExpanded) return
+      e.preventDefault()
+      close()
+      ;(refs.reference.current as HTMLElement | null)?.focus()
+    },
+    [isExpanded, close, refs.reference],
+  )
+
+  // Keyboard counterpart of the outside-click close: a popup (narrow flyout, mobile sheet)
+  // closes once focus moves on to something outside its trigger + content. No relatedTarget
+  // means focus left the page (or a click landed on something unfocusable, which the
+  // pointerdown listener above already covers) — not a reason to close.
+  const handleBlur = useCallback(
+    (e: FocusEvent) => {
+      if (!isExpanded || widthMode === 'wide') return
+      const next = e.relatedTarget
+      if (!(next instanceof Node)) return
+      if (refs.reference.current instanceof Node && refs.reference.current.contains(next)) return
+      if (refs.floating.current instanceof Node && refs.floating.current.contains(next)) return
+      close()
+    },
+    [isExpanded, widthMode, close, refs.reference, refs.floating],
+  )
+
   const handleMouseEnter = useCallback(() => {
     // Mobile has no real hover — a userEvent/browser synthetic hover-before-click would open
     // it right before the click's own toggle immediately closed it again.
@@ -120,11 +159,12 @@ export function useSideMenuSubMenu(
 
   const triggerProps: SubMenuTriggerProps = {
     'aria-expanded': isExpanded,
-    'aria-haspopup': widthMode === 'narrow' ? 'true' : undefined,
+    'aria-controls': contentId,
     tabIndex: 0,
     ref: refs.setReference,
     onClick: handleTriggerClick,
     onKeyDown: handleTriggerKeyDown,
+    onBlur: handleBlur,
     onMouseEnter: handleMouseEnter,
     onMouseLeave: handleMouseLeave,
   }
@@ -132,14 +172,20 @@ export function useSideMenuSubMenu(
   // Content always stays mounted (hidden via aria-hidden + CSS when collapsed) in every mode —
   // a collapsed child still needs to be able to register itself as the active item so its
   // parent's hasActiveDescendant/highlight works even before the flyout/sheet is ever opened.
+  // `inert` keeps the collapsed items out of the tab order and the accessibility tree without
+  // relying on the consumer's CSS — aria-hidden alone would leave them focusable.
   // Wide mode renders inline; mobile is a consumer-drawn bottom sheet — floating-ui placement
   // only applies to the narrow-desktop flyout.
   const contentProps: SubMenuContentProps = {
+    id: contentId,
     'aria-hidden': !isExpanded,
+    inert: !isExpanded,
     'data-width-mode': widthMode,
     'data-mobile': isMobile ? 'true' : undefined,
     ref: refs.setFloating,
     style: widthMode === 'narrow' && !isMobile ? floatingStyles : undefined,
+    onKeyDown: handleContentKeyDown,
+    onBlur: handleBlur,
     onMouseEnter: handleMouseEnter,
     onMouseLeave: handleMouseLeave,
   }

@@ -1,5 +1,6 @@
 import type {
   CSSProperties,
+  FocusEventHandler,
   KeyboardEventHandler,
   MouseEventHandler,
   ReactNode,
@@ -25,23 +26,36 @@ export interface ItemProps {
 
 export interface SubMenuTriggerProps {
   'aria-expanded': boolean
+  /** id of the content element — spread `contentProps` so the two stay in sync. */
+  'aria-controls': string
+  /**
+   * @deprecated Never set. The content is a plain list of items (APG disclosure navigation),
+   * not a `role="menu"` popup, so announcing one would be wrong. Kept so existing code that
+   * reads the key still type-checks.
+   */
   'aria-haspopup'?: 'true'
   tabIndex: 0
   ref: RefCallback<HTMLElement>
   onClick: MouseEventHandler
   onKeyDown: KeyboardEventHandler
+  onBlur: FocusEventHandler
   onMouseEnter: MouseEventHandler
   onMouseLeave: MouseEventHandler
 }
 
 export interface SubMenuContentProps {
+  id: string
   'aria-hidden'?: boolean
+  /** Set while collapsed — hidden items can't be tabbed to or reached by assistive tech. */
+  inert?: boolean
   // Static `children` can't read live render-prop state, so widthMode/isMobile are exposed as
   // data attributes — CSS selector hooks for narrow-flyout vs. wide-inline vs. mobile-sheet styling.
   'data-width-mode': WidthMode
   'data-mobile'?: 'true'
   ref: RefCallback<HTMLElement>
   style?: CSSProperties
+  onKeyDown: KeyboardEventHandler
+  onBlur: FocusEventHandler
   onMouseEnter: MouseEventHandler
   onMouseLeave: MouseEventHandler
 }
