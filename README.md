@@ -58,6 +58,30 @@ wraps `SideMenu` in a product-level `RouterMenu` that owns `useLocation`/`useNav
 `RouterLayout` just writes `<RouterMenu.Item to="/clients/list" label="List" />` — no ids, no router
 hooks, no manual path map.
 
+## Accessibility
+
+The menu follows the WAI-ARIA APG
+[disclosure navigation](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/)
+pattern — a `<nav>` with a list of buttons, not `role="menu"` — so there is no roving tabindex:
+every visible item is a regular tab stop.
+
+| Key               | Behaviour                                                                                                         |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `Tab`             | Moves through the items, into an open submenu, and out again. Leaving a flyout / bottom sheet this way closes it. |
+| `Enter` / `Space` | Selects an item (`onSelect`); on a submenu trigger, toggles the submenu.                                          |
+| `Escape`          | Closes the open submenu and returns focus to its trigger — from the trigger itself or from any item inside it.    |
+
+What the props you spread already carry:
+
+- `itemProps` — `aria-current="page"` on the active item.
+- `triggerProps` — `aria-expanded` and `aria-controls` (pointing at the submenu's `<ul>`).
+- the submenu's `<ul>` — `aria-hidden` + `inert` while collapsed, so hidden items can't be tabbed to
+  even if your CSS only fades them out. (`aria-hidden` and `data-width-mode` / `data-mobile` double
+  as styling hooks.)
+
+What stays on your side: an accessible name for icon-only buttons (e.g. `aria-label` in narrow
+mode), visible focus styles, and actually hiding collapsed content (`aria-hidden:hidden` in the demo).
+
 ## Project structure
 
 ```
