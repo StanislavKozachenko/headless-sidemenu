@@ -79,6 +79,9 @@ What the props you spread already carry:
   even if your CSS only fades them out. (`aria-hidden` and `data-width-mode` / `data-mobile` double
   as styling hooks.)
 
+Items don't have to be buttons: spread `itemProps` on an `<a href>` (or your router's `<Link>`) and
+`Enter` is left to the browser, so the link is followed and `onSelect` runs from the resulting click.
+
 What stays on your side: an accessible name for icon-only buttons (e.g. `aria-label` in narrow
 mode), visible focus styles, and actually hiding collapsed content (`aria-hidden:hidden` in the demo).
 

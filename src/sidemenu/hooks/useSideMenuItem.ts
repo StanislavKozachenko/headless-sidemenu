@@ -8,6 +8,10 @@ export interface UseSideMenuItemResult {
   itemProps: ItemProps
 }
 
+function isLink(el: Element): boolean {
+  return el.tagName === 'A' && el.hasAttribute('href')
+}
+
 export function useSideMenuItem(
   id: string,
   onSelect?: (id: string) => void,
@@ -24,6 +28,10 @@ export function useSideMenuItem(
   const onKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') {
+        // A link activates on Enter by itself: the browser dispatches a click, which runs
+        // onClick (the select) and then follows the href. Preventing the keydown here would
+        // select the item without ever navigating.
+        if (e.key === 'Enter' && isLink(e.currentTarget)) return
         e.preventDefault()
         handleSelect()
       }
