@@ -23,6 +23,21 @@ function buttonFor(testId: string) {
 }
 
 describe('RouterMenu', () => {
+  it('gives icon-only buttons (narrow mode) an accessible name', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <RouterMenu>
+          <RouterMenu.Item to="/" icon={TrendsIcon} label="Trends" />
+          <RouterMenu.Group icon={TasksIcon} label="Clients">
+            <RouterMenu.Item to="/clients/list" label="List" />
+          </RouterMenu.Group>
+        </RouterMenu>
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('button', { name: 'Trends' })).toBe(buttonFor('icon-trends'))
+    expect(screen.getByRole('button', { name: 'Clients' })).toBe(buttonFor('icon-tasks'))
+  })
+
   it('marks the item matching the current route as active — no id/path map involved', () => {
     renderMenu('/tasks')
     expect(buttonFor('icon-tasks')).toHaveAttribute('aria-current', 'page')
