@@ -22,6 +22,47 @@ describe('keyboard', () => {
     expect(onSelect).toHaveBeenCalledTimes(2)
   })
 
+  it('Enter on an item rendered as a link follows the link and selects it once', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    window.location.hash = ''
+    render(
+      <SideMenu activeId={null}>
+        <SideMenu.Item id="item1" onSelect={onSelect}>
+          {(_, p) => (
+            <a href="#item1" {...p}>
+              Item 1
+            </a>
+          )}
+        </SideMenu.Item>
+      </SideMenu>,
+    )
+    screen.getByText('Item 1').focus()
+    await user.keyboard('{Enter}')
+    expect(window.location.hash).toBe('#item1')
+    expect(onSelect).toHaveBeenCalledTimes(1)
+    window.location.hash = ''
+  })
+
+  it('Space on an item rendered as a link still selects it', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    render(
+      <SideMenu activeId={null}>
+        <SideMenu.Item id="item1" onSelect={onSelect}>
+          {(_, p) => (
+            <a href="#item1" {...p}>
+              Item 1
+            </a>
+          )}
+        </SideMenu.Item>
+      </SideMenu>,
+    )
+    screen.getByText('Item 1').focus()
+    await user.keyboard(' ')
+    expect(onSelect).toHaveBeenCalledTimes(1)
+  })
+
   it('Enter/Space on a SubMenu trigger toggles like a click', async () => {
     const user = userEvent.setup()
     render(
