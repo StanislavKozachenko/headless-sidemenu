@@ -11,6 +11,7 @@ interface StyledItemRowProps {
 
 export function StyledItemRow({ state, itemProps, label, icon: Icon, indent }: StyledItemRowProps) {
   const [hovered, setHovered] = useState(false)
+  const showLabel = indent || state.widthMode === 'wide'
   const showTooltip = !indent && state.widthMode === 'narrow' && hovered
 
   return (
@@ -21,6 +22,8 @@ export function StyledItemRow({ state, itemProps, label, icon: Icon, indent }: S
     >
       <button
         {...itemProps}
+        // Icon-only in narrow mode — the hover tooltip is not an accessible name.
+        aria-label={showLabel ? undefined : label}
         className={`flex w-full items-center gap-3 rounded-lg px-3 text-sm transition-colors ${
           state.isActive
             ? 'bg-blue-50 font-medium text-blue-600'
@@ -34,7 +37,7 @@ export function StyledItemRow({ state, itemProps, label, icon: Icon, indent }: S
             className={`h-1.5 w-1.5 shrink-0 rounded-full ${state.isActive ? 'bg-blue-600' : 'bg-transparent'}`}
           />
         )}
-        {(indent || state.widthMode === 'wide') && <span className="truncate">{label}</span>}
+        {showLabel && <span className="truncate">{label}</span>}
       </button>
       {showTooltip && (
         <span className="pointer-events-none absolute top-1/2 left-full z-10 ml-2 -translate-y-1/2 rounded-md bg-gray-900 px-2 py-1 text-xs whitespace-nowrap text-white shadow-lg">

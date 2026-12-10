@@ -18,6 +18,8 @@ export function StyledSubMenuTrigger({
   return (
     <button
       {...triggerProps}
+      // Icon-only in narrow mode — without this the button has no accessible name.
+      aria-label={state.widthMode === 'narrow' ? label : undefined}
       className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
         highlighted ? 'bg-blue-50 font-medium text-blue-600' : 'text-gray-700 hover:bg-gray-100'
       } ${state.widthMode === 'narrow' ? 'justify-center px-0' : ''}`}
