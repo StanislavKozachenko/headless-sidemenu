@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { SideMenu, type WidthMode } from '../../../sidemenu'
-import { SideMenuWidthToggle, menuContainerClassName } from '../styled'
+import { SideMenuWidthToggle, MOBILE_BREAKPOINT, menuContainerClassName } from '../styled'
 
 interface RouterMenuRootProps {
   children: ReactNode
@@ -16,6 +16,7 @@ export function RouterMenuRoot({ children }: RouterMenuRootProps) {
       activeId={location.pathname}
       widthMode={widthMode}
       onWidthModeChange={setWidthMode}
+      mobileBreakpoint={MOBILE_BREAKPOINT}
       className={menuContainerClassName(widthMode)}
     >
       {children}

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { RouterMenu } from '../RouterMenu'
 
 const TrendsIcon = () => <svg data-testid="icon-trends" />
@@ -22,7 +22,38 @@ function buttonFor(testId: string) {
   return screen.getByTestId(testId).closest('button') as HTMLButtonElement
 }
 
+const originalMatchMedia = window.matchMedia
+
+/** Evaluates `(max-width: Npx)` queries against a pretend viewport width. */
+function mockViewportWidth(width: number) {
+  window.matchMedia = ((query: string) => {
+    const max = /max-width:\s*([\d.]+)px/.exec(query)
+    return {
+      matches: max ? width <= Number(max[1]) : false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    } as unknown as MediaQueryList
+  }) as typeof window.matchMedia
+}
+
 describe('RouterMenu', () => {
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia
+  })
+
+  // Tailwind's `md:` desktop layout starts at exactly 768px, so the menu must not be in mobile
+  // mode there — the width toggle (hidden on mobile) is the visible tell.
+  it.each([
+    [767, false],
+    [768, true],
+    [1024, true],
+  ])('at a %ipx viewport: desktop behaviour = %s', (width, desktop) => {
+    mockViewportWidth(width)
+    renderMenu('/')
+    expect(screen.queryByRole('button', { name: /sidebar/i }) !== null).toBe(desktop)
+  })
+
   it('gives icon-only buttons (narrow mode) an accessible name', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
