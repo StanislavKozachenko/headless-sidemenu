@@ -81,23 +81,43 @@ export function SideMenuProvider({
   )
   const [resolvedParent, setResolvedParent] = useState<string | null | undefined>(undefined)
 
-  // Exactly one SubMenu should ever be expanded: whichever contains activeId. Re-derive this
-  // only when activeId changes, or when activeId's own parent changes (the tree restructured
-  // around the same active item) — not on every unrelated parentMap update, or a manual
-  // toggle would get clobbered the next time some unrelated item registers.
-  {
-    const parent = activeId ? parentMap.get(activeId) : null
-    if (parent !== undefined && (activeId !== resolvedForActiveId || parent !== resolvedParent)) {
-      setResolvedForActiveId(activeId)
-      setResolvedParent(parent)
-      if (isMobile) {
-        // Mobile sheets never auto-open from navigation or a deep link on mount — only an
-        // explicit tap on a trigger opens one (that tap sets openSubMenuId itself, before
-        // its own onSelect changes activeId, so this only ever needs to close, never open).
-        if (parent !== null && parent === openSubMenuId) setOpenSubMenuId(null)
-      } else {
-        setOpenSubMenuId(parent ?? activeId)
-      }
+  // How SubMenu content is presented right now. Only the wide accordion is inline content that
+  // should follow activeId; a narrow flyout and a mobile sheet are popups, and a popup opens on
+  // an explicit hover / click / tap only — never from navigation, a deep link or a mode switch.
+  const layout = isMobile ? 'mobile' : widthMode
+  const [resolvedLayout, setResolvedLayout] = useState(layout)
+
+  const parent = activeId ? parentMap.get(activeId) : null
+  // The SubMenu activeId belongs in (or is itself); `undefined` while activeId isn't registered.
+  const target = parent === undefined ? undefined : (parent ?? activeId)
+
+  // Switching layout: whatever was open was opened as the other kind of thing. An expanded
+  // accordion must not turn into a flyout / sheet hanging over the page, and going wide brings
+  // back the accordion's invariant (the SubMenu containing activeId is expanded).
+  if (layout !== resolvedLayout) {
+    setResolvedLayout(layout)
+    if (layout !== 'wide') setOpenSubMenuId(null)
+    else if (target !== undefined) setOpenSubMenuId(target)
+  }
+
+  // Re-derive only when activeId changes, or when activeId's own parent changes (the tree
+  // restructured around the same active item) — not on every unrelated parentMap update, or a
+  // manual toggle would get clobbered the next time some unrelated item registers.
+  if (parent !== undefined && (activeId !== resolvedForActiveId || parent !== resolvedParent)) {
+    setResolvedForActiveId(activeId)
+    setResolvedParent(parent)
+    if (layout === 'wide') {
+      // Wide accordion: exactly one SubMenu is expanded — whichever contains activeId.
+      setOpenSubMenuId(target ?? null)
+    } else if (isMobile) {
+      // A sheet closes once something inside it was selected. (A tap on a trigger sets
+      // openSubMenuId itself, before its own onSelect changes activeId, so this only ever
+      // needs to close, never open.)
+      if (parent !== null && parent === openSubMenuId) setOpenSubMenuId(null)
+    } else if (openSubMenuId !== target) {
+      // Narrow flyout: selecting inside the open flyout (or its own trigger) keeps it open;
+      // navigating anywhere else closes it.
+      setOpenSubMenuId(null)
     }
   }
 
