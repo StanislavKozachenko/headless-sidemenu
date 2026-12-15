@@ -75,6 +75,33 @@ describe('mobile', () => {
     expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'true')
   })
 
+  it('returns focus to the trigger when selecting an item closes the sheet', async () => {
+    mockMobile(true)
+    const user = userEvent.setup()
+
+    function Menu() {
+      const [activeId, setActiveId] = useState<string | null>(null)
+      return (
+        <SideMenu activeId={activeId}>
+          <SideMenu.SubMenu id="parent" trigger={(_, p) => <button {...p}>Parent</button>}>
+            <SideMenu.Item id="child" onSelect={setActiveId}>
+              {(_, p) => <button {...p}>Child</button>}
+            </SideMenu.Item>
+          </SideMenu.SubMenu>
+        </SideMenu>
+      )
+    }
+
+    render(<Menu />)
+    await user.click(screen.getByText('Parent'))
+    await user.tab()
+    expect(screen.getByText('Child')).toHaveFocus()
+    await user.keyboard('{Enter}')
+    // The sheet's content is inert once closed — focus left on the item would fall to <body>.
+    expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByText('Parent')).toHaveFocus()
+  })
+
   it('a SubMenu with its own onSelect stays open after tapping its own trigger', async () => {
     mockMobile(true)
     const user = userEvent.setup()

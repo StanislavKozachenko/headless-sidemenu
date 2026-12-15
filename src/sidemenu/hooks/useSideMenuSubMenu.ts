@@ -10,6 +10,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   type FocusEvent,
@@ -87,6 +88,32 @@ export function useSideMenuSubMenu(
     return () => document.removeEventListener('pointerdown', handlePointerDown)
   }, [isExpanded, widthMode, close, refs.reference, refs.floating])
 
+  // A SubMenu can close while focus is still inside it — an item in a mobile sheet was selected,
+  // the hover-close timer ran out, the pointer went down elsewhere. Its content turns `inert` on
+  // that very commit and the browser would drop focus to <body>, so a keyboard / screen-reader
+  // user loses their place. Hand focus back to the trigger instead. Runs as a layout effect:
+  // right after the commit, before the browser gets to blur the now-inert element.
+  const wasExpandedRef = useRef(isExpanded)
+  // Set when the close was caused by focus already moving on (see handleBlur) — it must not be
+  // pulled back.
+  const focusLeftRef = useRef(false)
+  useLayoutEffect(() => {
+    const justClosed = wasExpandedRef.current && !isExpanded
+    wasExpandedRef.current = isExpanded
+    const focusLeft = focusLeftRef.current
+    focusLeftRef.current = false
+    if (!justClosed || focusLeft) return
+    const content = refs.floating.current
+    const trigger = refs.reference.current
+    if (
+      content instanceof HTMLElement &&
+      trigger instanceof HTMLElement &&
+      content.contains(document.activeElement)
+    ) {
+      trigger.focus()
+    }
+  }, [isExpanded, refs.floating, refs.reference])
+
   const toggle = useCallback(() => {
     if (isExpanded) close()
     else open()
@@ -140,6 +167,7 @@ export function useSideMenuSubMenu(
       if (!(next instanceof Node)) return
       if (refs.reference.current instanceof Node && refs.reference.current.contains(next)) return
       if (refs.floating.current instanceof Node && refs.floating.current.contains(next)) return
+      focusLeftRef.current = true
       close()
     },
     [isExpanded, widthMode, close, refs.reference, refs.floating],
