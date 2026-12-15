@@ -15,6 +15,14 @@ export const FLYOUT_CLASS =
   'data-[mobile=true]:border-b-0 data-[mobile=true]:p-3 data-[mobile=true]:pb-6 data-[mobile=true]:z-30 ' +
   'data-[mobile=true]:shadow-[0_0_0_9999px_rgba(0,0,0,0.4)]'
 
+/**
+ * `mobileBreakpoint` for the demo menus. SideMenu is mobile at `max-width: <breakpoint>px`
+ * (inclusive), while the `md:` classes below switch to the desktop layout from 768px up — so the
+ * breakpoint has to sit just under 768, or a 768px-wide viewport (a tablet in portrait) gets the
+ * desktop column with mobile behaviour. The fraction covers zoomed, non-integer widths.
+ */
+export const MOBILE_BREAKPOINT = 767.98
+
 /** Mobile: fixed bottom tab bar. Desktop (md:): side column, narrow/wide via widthMode. */
 export function menuContainerClassName(widthMode: WidthMode): string {
   return (

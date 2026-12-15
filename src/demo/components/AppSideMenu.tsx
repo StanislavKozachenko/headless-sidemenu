@@ -7,6 +7,7 @@ import {
   SideMenuWidthToggle,
   FlyoutHeader,
   FLYOUT_CLASS,
+  MOBILE_BREAKPOINT,
   menuContainerClassName,
 } from './styled'
 
@@ -24,6 +25,7 @@ export function AppSideMenu({ activeId, onNavigate }: AppSideMenuProps) {
       activeId={activeId}
       widthMode={widthMode}
       onWidthModeChange={setWidthMode}
+      mobileBreakpoint={MOBILE_BREAKPOINT}
       className={menuContainerClassName(widthMode)}
     >
       <SideMenu.Item id="trends" onSelect={onNavigate}>
