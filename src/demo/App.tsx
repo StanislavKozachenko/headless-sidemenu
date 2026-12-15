@@ -15,10 +15,16 @@ export default function App() {
 
   return (
     <div className="flex h-screen flex-col">
-      <div className="flex gap-1 border-b border-gray-200 bg-white p-2 text-sm">
+      <div
+        role="group"
+        aria-label="Demo"
+        className="flex gap-1 border-b border-gray-200 bg-white p-2 text-sm"
+      >
         {TABS.map(({ id, label }) => (
           <button
             key={id}
+            // The selected demo is otherwise marked by colour alone.
+            aria-pressed={tab === id}
             onClick={() => setTab(id)}
             className={`rounded-md px-3 py-1.5 ${
               tab === id
