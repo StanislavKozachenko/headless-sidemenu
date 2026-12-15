@@ -1,4 +1,5 @@
 import type {
+  ComponentPropsWithoutRef,
   CSSProperties,
   FocusEventHandler,
   KeyboardEventHandler,
@@ -60,13 +61,16 @@ export interface SubMenuContentProps {
   onMouseLeave: MouseEventHandler
 }
 
-export interface SideMenuProps {
+/**
+ * Anything else is passed through to the root `<nav>` — `className`, `id`, `data-*`, and
+ * `aria-label` / `aria-labelledby` to rename the landmark (it is called "Sidebar" by default).
+ */
+export interface SideMenuProps extends Omit<ComponentPropsWithoutRef<'nav'>, 'children'> {
   activeId: string | null
   widthMode?: WidthMode
   defaultWidthMode?: WidthMode
   onWidthModeChange?: (mode: WidthMode) => void
   mobileBreakpoint?: number
-  className?: string
   children: ReactNode
 }
 

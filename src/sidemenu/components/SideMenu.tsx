@@ -9,8 +9,8 @@ export function SideMenuRoot({
   defaultWidthMode = 'narrow',
   onWidthModeChange,
   mobileBreakpoint = 768,
-  className,
   children,
+  ...navProps
 }: SideMenuProps) {
   const [uncontrolledWidthMode, setUncontrolledWidthMode] = useState<WidthMode>(defaultWidthMode)
   const widthMode = widthModeProp ?? uncontrolledWidthMode
@@ -26,6 +26,10 @@ export function SideMenuRoot({
   // Below the breakpoint the menu is an icon tab bar regardless of the stored preference.
   const effectiveWidthMode = isMobile ? 'narrow' : widthMode
 
+  // The landmark needs a name; a caller-supplied aria-label (spread last) or aria-labelledby
+  // replaces the default one.
+  const defaultLabel = navProps['aria-labelledby'] ? undefined : 'Sidebar'
+
   return (
     <SideMenuProvider
       activeId={activeId}
@@ -33,7 +37,7 @@ export function SideMenuRoot({
       isMobile={isMobile}
       setWidthMode={setWidthMode}
     >
-      <nav aria-label="Sidebar" className={className}>
+      <nav aria-label={defaultLabel} {...navProps}>
         <ul>{children}</ul>
       </nav>
     </SideMenuProvider>

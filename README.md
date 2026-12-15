@@ -82,6 +82,10 @@ What the props you spread already carry:
 Items don't have to be buttons: spread `itemProps` on an `<a href>` (or your router's `<Link>`) and
 `Enter` is left to the browser, so the link is followed and `onSelect` runs from the resulting click.
 
+The root `<nav>` landmark is named "Sidebar" by default. `<SideMenu>` passes any other prop
+through to that `<nav>`, so `aria-label` (or `aria-labelledby`) renames it — for a localised UI, or
+to tell two menus on one page apart — and `id`, `className` and `data-*` attributes work too.
+
 What stays on your side: an accessible name for icon-only buttons (e.g. `aria-label` in narrow
 mode), visible focus styles, and actually hiding collapsed content (`aria-hidden:hidden` in the demo).
 
