@@ -1,10 +1,8 @@
 import { ChevronsLeft, ChevronsRight } from 'lucide-react'
-import type { WidthMode } from '../../../sidemenu'
+import type { ToggleProps, WidthMode } from '../../../sidemenu'
 
-interface StyledToggleButtonProps {
+interface StyledToggleButtonProps extends ToggleProps {
   widthMode: WidthMode
-  'aria-pressed': boolean
-  onClick: () => void
 }
 
 export function StyledToggleButton({ widthMode, ...toggleProps }: StyledToggleButtonProps) {
