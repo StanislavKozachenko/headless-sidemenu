@@ -71,6 +71,9 @@ every visible item is a regular tab stop.
 | `Enter` / `Space` | Selects an item (`onSelect`); on a submenu trigger, toggles the submenu.                                          |
 | `Escape`          | Closes the open submenu and returns focus to its trigger — from the trigger itself or from any item inside it.    |
 
+If a submenu closes while focus is still inside it — an item in the mobile bottom sheet was
+selected, the flyout's hover timer ran out — focus goes back to its trigger rather than being lost.
+
 What the props you spread already carry:
 
 - `itemProps` — `aria-current="page"` on the active item.
