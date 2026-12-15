@@ -11,18 +11,23 @@ interface StyledItemRowProps {
 
 export function StyledItemRow({ state, itemProps, label, icon: Icon, indent }: StyledItemRowProps) {
   const [hovered, setHovered] = useState(false)
+  // Keyboard focus only (:focus-visible) — a tap or click focuses the button too, and the
+  // tooltip shouldn't stick around after one.
+  const [focusVisible, setFocusVisible] = useState(false)
   const showLabel = indent || state.widthMode === 'wide'
-  const showTooltip = !indent && state.widthMode === 'narrow' && hovered
+  const showTooltip = !indent && state.widthMode === 'narrow' && (hovered || focusVisible)
 
   return (
     <div
       className={`relative ${indent ? 'ml-4' : ''}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onFocus={(e) => setFocusVisible(e.target.matches(':focus-visible'))}
+      onBlur={() => setFocusVisible(false)}
     >
       <button
         {...itemProps}
-        // Icon-only in narrow mode — the hover tooltip is not an accessible name.
+        // Icon-only in narrow mode — the tooltip is not an accessible name.
         aria-label={showLabel ? undefined : label}
         className={`flex w-full items-center gap-3 rounded-lg px-3 text-sm transition-colors ${
           state.isActive
