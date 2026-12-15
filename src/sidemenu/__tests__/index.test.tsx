@@ -6,6 +6,8 @@ import {
   useSideMenuItem,
   useSideMenuSubMenu,
   useSideMenuToggle,
+  type SideMenuToggleProps,
+  type ToggleProps,
 } from '../index'
 
 describe('barrel exports', () => {
@@ -13,6 +15,22 @@ describe('barrel exports', () => {
     expect(SideMenu.Item).toBeDefined()
     expect(SideMenu.SubMenu).toBeDefined()
     expect(SideMenu.Toggle).toBeDefined()
+  })
+
+  it('exports the Toggle prop types, so a styled toggle can be typed from the barrel alone', () => {
+    // Typed purely from the public entry point — this file fails `tsc` if either type goes missing.
+    function StyledToggle(props: ToggleProps) {
+      return <button {...props}>Toggle</button>
+    }
+    const children: SideMenuToggleProps['children'] = ({ toggleProps }) => (
+      <StyledToggle {...toggleProps} />
+    )
+    const { getByRole } = render(
+      <SideMenu activeId={null}>
+        <SideMenu.Toggle>{children}</SideMenu.Toggle>
+      </SideMenu>,
+    )
+    expect(getByRole('button', { name: 'Toggle' })).toHaveAttribute('aria-pressed', 'false')
   })
 
   const hooks: Array<[string, () => unknown]> = [

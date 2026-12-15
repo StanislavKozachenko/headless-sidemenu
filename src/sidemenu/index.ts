@@ -27,4 +27,5 @@ export type {
 export type { UseSideMenuResult } from './hooks/useSideMenu'
 export type { UseSideMenuItemResult } from './hooks/useSideMenuItem'
 export type { UseSideMenuSubMenuResult } from './hooks/useSideMenuSubMenu'
-export type { UseSideMenuToggleResult } from './hooks/useSideMenuToggle'
+export type { ToggleProps, UseSideMenuToggleResult } from './hooks/useSideMenuToggle'
+export type { SideMenuToggleProps } from './components/SideMenuToggle'
