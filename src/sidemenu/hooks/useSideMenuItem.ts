@@ -1,7 +1,7 @@
 import { useCallback, type KeyboardEvent } from 'react'
-import { useSideMenuContext } from '../context'
-import { useNodeRegistration } from './useNodeRegistration'
-import type { ItemProps, ItemRenderState } from '../types'
+import { useSideMenuContext } from '../context.js'
+import { useNodeRegistration } from './useNodeRegistration.js'
+import type { ItemProps, ItemRenderState } from '../types.js'
 
 export interface UseSideMenuItemResult {
   state: ItemRenderState

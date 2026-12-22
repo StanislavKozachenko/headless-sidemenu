@@ -17,7 +17,27 @@ plain `useState`, etc.) without friction.
 - **Router-agnostic** — `src/sidemenu/**` never imports a router (lint-enforced). `activeId` is
   just a prop; the demo shows the same menu driven by both React Router and plain `useState`.
 
-## Quick start
+## Install
+
+The package is not on npm yet. Until it is, build a tarball from this repo and install that:
+
+```bash
+# in a clone of this repo
+npm install
+npm pack
+
+# in your project
+npm install ../headless-sidemenu/headless-sidemenu-0.0.0.tgz
+```
+
+- **React 19** is required. Collapsed submenus rely on the `inert` prop, which React 18 drops, so
+  their hidden items would stay in the tab order there.
+- The package is **ESM only** and ships its own type declarations. TypeScript needs
+  `moduleResolution` `bundler`, `node16` or `nodenext`.
+- It has no styles of its own to import. `@floating-ui/react-dom` is its only dependency.
+- In the Next.js App Router, use it from a `'use client'` component.
+
+## Run the demo
 
 ```bash
 npm install
@@ -29,7 +49,7 @@ Other scripts: `npm run build`, `npm test`, `npm run lint`, `npm run typecheck`,
 ## Using the component
 
 ```tsx
-import { SideMenu } from './sidemenu'
+import { SideMenu } from 'headless-sidemenu'
 
 function App() {
   return (

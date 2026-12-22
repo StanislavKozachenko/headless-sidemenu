@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
-import { useSideMenuContext } from '../context'
-import type { WidthMode } from '../types'
+import { useSideMenuContext } from '../context.js'
+import type { WidthMode } from '../types.js'
 
 export interface ToggleProps {
   'aria-pressed': boolean

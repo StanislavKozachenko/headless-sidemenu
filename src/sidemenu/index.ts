@@ -1,7 +1,7 @@
-import { SideMenuRoot } from './components/SideMenu'
-import { SideMenuItem } from './components/SideMenuItem'
-import { SideMenuSubMenu } from './components/SideMenuSubMenu'
-import { SideMenuToggle } from './components/SideMenuToggle'
+import { SideMenuRoot } from './components/SideMenu.js'
+import { SideMenuItem } from './components/SideMenuItem.js'
+import { SideMenuSubMenu } from './components/SideMenuSubMenu.js'
+import { SideMenuToggle } from './components/SideMenuToggle.js'
 
 export const SideMenu = Object.assign(SideMenuRoot, {
   Item: SideMenuItem,
@@ -9,10 +9,10 @@ export const SideMenu = Object.assign(SideMenuRoot, {
   Toggle: SideMenuToggle,
 })
 
-export { useSideMenu } from './hooks/useSideMenu'
-export { useSideMenuItem } from './hooks/useSideMenuItem'
-export { useSideMenuSubMenu } from './hooks/useSideMenuSubMenu'
-export { useSideMenuToggle } from './hooks/useSideMenuToggle'
+export { useSideMenu } from './hooks/useSideMenu.js'
+export { useSideMenuItem } from './hooks/useSideMenuItem.js'
+export { useSideMenuSubMenu } from './hooks/useSideMenuSubMenu.js'
+export { useSideMenuToggle } from './hooks/useSideMenuToggle.js'
 
 export type {
   WidthMode,
@@ -23,9 +23,9 @@ export type {
   SideMenuProps,
   SideMenuItemProps,
   SideMenuSubMenuProps,
-} from './types'
-export type { UseSideMenuResult } from './hooks/useSideMenu'
-export type { UseSideMenuItemResult } from './hooks/useSideMenuItem'
-export type { UseSideMenuSubMenuResult } from './hooks/useSideMenuSubMenu'
-export type { ToggleProps, UseSideMenuToggleResult } from './hooks/useSideMenuToggle'
-export type { SideMenuToggleProps } from './components/SideMenuToggle'
+} from './types.js'
+export type { UseSideMenuResult } from './hooks/useSideMenu.js'
+export type { UseSideMenuItemResult } from './hooks/useSideMenuItem.js'
+export type { UseSideMenuSubMenuResult } from './hooks/useSideMenuSubMenu.js'
+export type { ToggleProps, UseSideMenuToggleResult } from './hooks/useSideMenuToggle.js'
+export type { SideMenuToggleProps } from './components/SideMenuToggle.js'

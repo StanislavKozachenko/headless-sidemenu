@@ -2,10 +2,43 @@
   "name": "headless-sidemenu",
   "private": true,
   "version": "0.0.0",
+  "description": "Headless, accessible React side menu built from compound components",
+  "keywords": [
+    "react",
+    "react-component",
+    "headless",
+    "accessibility",
+    "a11y",
+    "sidebar",
+    "navigation",
+    "menu"
+  ],
+  "homepage": "https://stanislavkozachenko.github.io/headless-sidemenu/",
+  "bugs": "https://github.com/StanislavKozachenko/headless-sidemenu/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/StanislavKozachenko/headless-sidemenu.git"
+  },
+  "license": "MIT",
+  "author": "Stanislav Kozachenko",
   "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist-lib/index.d.ts",
+      "default": "./dist-lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist-lib"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:lib": "node -e \"fs.rmSync('dist-lib', { recursive: true, force: true })\" && tsc -p tsconfig.lib.json",
+    "check:package": "node scripts/check-package.mjs",
+    "prepack": "npm run build:lib",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
@@ -13,11 +46,11 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@floating-ui/react-dom": "^2.1.9",
-    "lucide-react": "^1.28.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.2"
+    "@floating-ui/react-dom": "^2.1.9"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -36,7 +69,11 @@
     "eslint-plugin-react-refresh": "^0.5.3",
     "globals": "^17.9.0",
     "jsdom": "^29.1.1",
+    "lucide-react": "^1.28.0",
     "prettier": "^3.9.6",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-router-dom": "^7.18.2",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.66.0",

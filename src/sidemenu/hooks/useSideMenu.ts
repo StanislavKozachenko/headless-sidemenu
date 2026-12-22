@@ -1,5 +1,5 @@
-import { useSideMenuContext } from '../context'
-import type { WidthMode } from '../types'
+import { useSideMenuContext } from '../context.js'
+import type { WidthMode } from '../types.js'
 
 export interface UseSideMenuResult {
   activeId: string | null

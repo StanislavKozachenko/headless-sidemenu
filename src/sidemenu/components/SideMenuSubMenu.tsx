@@ -1,6 +1,6 @@
-import { AncestryProvider } from '../context'
-import { useSideMenuSubMenu } from '../hooks/useSideMenuSubMenu'
-import type { SideMenuSubMenuProps } from '../types'
+import { AncestryProvider } from '../context.js'
+import { useSideMenuSubMenu } from '../hooks/useSideMenuSubMenu.js'
+import type { SideMenuSubMenuProps } from '../types.js'
 
 export function SideMenuSubMenu({
   id,

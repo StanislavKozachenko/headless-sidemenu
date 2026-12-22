@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
-import type { WidthMode } from './types'
+import type { WidthMode } from './types.js'
 
 export interface MenuNode {
   parentId: string | null

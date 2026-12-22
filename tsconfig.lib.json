@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "incremental": false,
+    "tsBuildInfoFile": null,
+    "target": "es2022",
+    "types": [],
+
+    /* The output is loaded by Node as well as by bundlers, so relative imports need extensions */
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+
+    "allowImportingTsExtensions": false,
+    "noEmit": false,
+    "declaration": true,
+    "rootDir": "src/sidemenu",
+    "outDir": "dist-lib"
+  },
+  /* Only what the entry point reaches: no tests, no demo */
+  "include": [],
+  "files": ["src/sidemenu/index.ts"]
+}
