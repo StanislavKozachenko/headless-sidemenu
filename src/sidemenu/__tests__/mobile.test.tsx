@@ -139,4 +139,29 @@ describe('mobile', () => {
     )
     expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'true')
   })
+
+  // Evaluates `(max-width: Npx)` against a pretend viewport width.
+  it.each([
+    [undefined, 767, 'mobile'],
+    [undefined, 767.5, 'mobile'],
+    [undefined, 768, 'desktop'],
+    [768, 768, 'mobile'],
+    [1023.98, 1023, 'mobile'],
+    [1023.98, 1024, 'desktop'],
+  ])('mobileBreakpoint=%s at a %spx viewport is %s', (mobileBreakpoint, width, expected) => {
+    window.matchMedia = ((query: string) => ({
+      matches: width <= Number(/max-width: ([\d.]+)px/.exec(query)?.[1]),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia
+    render(
+      <SideMenu activeId={null} mobileBreakpoint={mobileBreakpoint}>
+        <SideMenu.Item id="item">
+          {(state, p) => <button {...p}>{state.isMobile ? 'mobile' : 'desktop'}</button>}
+        </SideMenu.Item>
+      </SideMenu>,
+    )
+    expect(screen.getByRole('button')).toHaveTextContent(expected)
+  })
 })

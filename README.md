@@ -58,6 +58,16 @@ wraps `SideMenu` in a product-level `RouterMenu` that owns `useLocation`/`useNav
 `RouterLayout` just writes `<RouterMenu.Item to="/clients/list" label="List" />` — no ids, no router
 hooks, no manual path map.
 
+### Mobile breakpoint
+
+The menu uses its mobile layout on viewports up to `mobileBreakpoint` px wide. The value is inclusive,
+like `max-width`, and defaults to `767.98`: a 768px-wide viewport is desktop, the same as in Tailwind's
+`md:` and other CSS that uses `min-width: 768px`. If your desktop layout starts elsewhere, pass that
+width minus `0.02`, e.g. `mobileBreakpoint={1023.98}` for `min-width: 1024px`.
+
+Up to v1.4.0 the default was `768`, which made a viewport of exactly 768px mobile. Pass
+`mobileBreakpoint={768}` to keep that.
+
 ## Accessibility
 
 The menu follows the WAI-ARIA APG

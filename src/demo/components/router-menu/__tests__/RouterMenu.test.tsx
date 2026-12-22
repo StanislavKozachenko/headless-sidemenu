@@ -46,9 +46,10 @@ describe('RouterMenu', () => {
   // mode there — the width toggle (hidden on mobile) is the visible tell.
   it.each([
     [767, false],
+    [767.5, false],
     [768, true],
     [1024, true],
-  ])('at a %ipx viewport: desktop behaviour = %s', (width, desktop) => {
+  ])('at a %spx viewport: desktop behaviour = %s', (width, desktop) => {
     mockViewportWidth(width)
     renderMenu('/')
     expect(screen.queryByRole('button', { name: /sidebar/i }) !== null).toBe(desktop)
