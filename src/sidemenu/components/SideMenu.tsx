@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { DEFAULT_MOBILE_BREAKPOINT } from '../constants'
 import { SideMenuProvider } from '../context'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import type { SideMenuProps, WidthMode } from '../types'
@@ -8,7 +9,7 @@ export function SideMenuRoot({
   widthMode: widthModeProp,
   defaultWidthMode = 'narrow',
   onWidthModeChange,
-  mobileBreakpoint = 768,
+  mobileBreakpoint = DEFAULT_MOBILE_BREAKPOINT,
   children,
   ...navProps
 }: SideMenuProps) {

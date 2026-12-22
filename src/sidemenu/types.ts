@@ -70,6 +70,11 @@ export interface SideMenuProps extends Omit<ComponentPropsWithoutRef<'nav'>, 'ch
   widthMode?: WidthMode
   defaultWidthMode?: WidthMode
   onWidthModeChange?: (mode: WidthMode) => void
+  /**
+   * Widest viewport, in px, that still gets the mobile layout (inclusive, as in
+   * `max-width`). Default: 767.98, so a 768px-wide viewport is desktop. To pair it with a
+   * `min-width: N` media query of your own, pass `N - 0.02`.
+   */
   mobileBreakpoint?: number
   children: ReactNode
 }
