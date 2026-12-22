@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react'
-import { useParentId, useSideMenuContext } from '../context'
+import { useParentId, useSideMenuContext } from '../context.js'
 
 /**
  * Registers an Item/SubMenu's id + parent id so ancestors can be derived from any id.

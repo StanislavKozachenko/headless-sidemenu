@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react'
-import { DEFAULT_MOBILE_BREAKPOINT } from '../constants'
-import { SideMenuProvider } from '../context'
-import { useMediaQuery } from '../hooks/useMediaQuery'
-import type { SideMenuProps, WidthMode } from '../types'
+import { DEFAULT_MOBILE_BREAKPOINT } from '../constants.js'
+import { SideMenuProvider } from '../context.js'
+import { useMediaQuery } from '../hooks/useMediaQuery.js'
+import type { SideMenuProps, WidthMode } from '../types.js'
 
 export function SideMenuRoot({
   activeId,

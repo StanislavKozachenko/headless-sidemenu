@@ -16,10 +16,10 @@ import {
   type FocusEvent,
   type KeyboardEvent,
 } from 'react'
-import { useSideMenuContext } from '../context'
-import { useNodeRegistration } from './useNodeRegistration'
-import { HOVER_CLOSE_DELAY_MS } from '../constants'
-import type { ItemRenderState, SubMenuContentProps, SubMenuTriggerProps } from '../types'
+import { useSideMenuContext } from '../context.js'
+import { useNodeRegistration } from './useNodeRegistration.js'
+import { HOVER_CLOSE_DELAY_MS } from '../constants.js'
+import type { ItemRenderState, SubMenuContentProps, SubMenuTriggerProps } from '../types.js'
 
 export interface UseSideMenuSubMenuResult {
   state: ItemRenderState

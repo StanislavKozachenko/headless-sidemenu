@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useSideMenuToggle, type UseSideMenuToggleResult } from '../hooks/useSideMenuToggle'
+import { useSideMenuToggle, type UseSideMenuToggleResult } from '../hooks/useSideMenuToggle.js'
 
 export interface SideMenuToggleProps {
   children: ReactNode | ((state: UseSideMenuToggleResult) => ReactNode)
