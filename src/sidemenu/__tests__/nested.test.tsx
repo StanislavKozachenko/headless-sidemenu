@@ -284,6 +284,18 @@ describe('nested submenus: switching modes', () => {
   })
 })
 
+describe.each<WidthMode>(['narrow', 'wide'])('nested submenus: reselecting, %s', (mode) => {
+  it('selecting the item that is already active keeps its submenus open', () => {
+    render(<Menu activeId="c1" mode={mode} />)
+    if (mode === 'narrow') for (const id of ['a', 'b', 'c']) fireEvent.mouseEnter(el(id))
+    el('c1').focus()
+    fireEvent.click(el('c1'))
+    fireEvent.keyDown(el('c1'), { key: 'Enter' })
+    expect(openIds()).toBe('abc')
+    expect(el('c1')).toHaveFocus()
+  })
+})
+
 describe('nested submenus: mobile', () => {
   it('a nested submenu toggles inside the sheet and ignores taps elsewhere in it', () => {
     mockMobile(true)
@@ -312,6 +324,17 @@ describe('nested submenus: mobile', () => {
     mockMobile(true)
     render(<Menu />)
     for (const subMenu of ['a', 'b', 'c']) fireEvent.click(el(subMenu))
+    el(id).focus()
+    fireEvent.click(el(id))
+    expect(openIds()).toBe('')
+    expect(el('a')).toHaveFocus()
+  })
+
+  it.each(['a1', 'b1', 'c1'])('selecting %s when it is already active closes the sheet', (id) => {
+    mockMobile(true)
+    render(<Menu activeId={id} />)
+    for (const subMenu of ['a', 'b', 'c']) fireEvent.click(el(subMenu))
+    expect(openIds()).toBe('abc')
     el(id).focus()
     fireEvent.click(el(id))
     expect(openIds()).toBe('')
