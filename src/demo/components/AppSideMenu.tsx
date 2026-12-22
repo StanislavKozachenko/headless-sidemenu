@@ -7,6 +7,7 @@ import {
   SideMenuWidthToggle,
   FlyoutHeader,
   FLYOUT_CLASS,
+  NESTED_FLYOUT_CLASS,
   menuContainerClassName,
 } from './styled'
 
@@ -100,6 +101,29 @@ export function AppSideMenu({ activeId, onNavigate }: AppSideMenuProps) {
             <StyledItemRow state={state} itemProps={itemProps} label="Suppliers" indent />
           )}
         </SideMenu.Item>
+        <SideMenu.SubMenu
+          id="warehouses"
+          contentClassName={NESTED_FLYOUT_CLASS}
+          trigger={(state, triggerProps) => (
+            <StyledSubMenuTrigger
+              state={state}
+              triggerProps={triggerProps}
+              label="Warehouses"
+              nested
+            />
+          )}
+        >
+          <SideMenu.Item id="warehouses-north" onSelect={onNavigate}>
+            {(state, itemProps) => (
+              <StyledItemRow state={state} itemProps={itemProps} label="North" indent />
+            )}
+          </SideMenu.Item>
+          <SideMenu.Item id="warehouses-south" onSelect={onNavigate}>
+            {(state, itemProps) => (
+              <StyledItemRow state={state} itemProps={itemProps} label="South" indent />
+            )}
+          </SideMenu.Item>
+        </SideMenu.SubMenu>
       </SideMenu.SubMenu>
 
       <SideMenu.Item id="reports" onSelect={onNavigate}>
