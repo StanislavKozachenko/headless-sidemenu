@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it } from 'vitest'
-import { SideMenu } from '../index'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { SideMenu, type ItemProps } from '../index'
 
 function mockMobile(matches: boolean) {
   window.matchMedia = ((query: string) =>
@@ -164,4 +164,102 @@ describe('mobile', () => {
     )
     expect(screen.getByRole('button')).toHaveTextContent(expected)
   })
+})
+
+describe('mobile: selecting the item that is already active', () => {
+  afterEach(() => {
+    mockMobile(false)
+  })
+
+  /** An open sheet whose only item is active, so activeId can't change. */
+  async function renderOpenSheet(item: (itemProps: ItemProps) => React.ReactNode) {
+    mockMobile(true)
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    render(
+      <SideMenu activeId="child">
+        <SideMenu.SubMenu id="parent" trigger={(_, p) => <button {...p}>Parent</button>}>
+          <SideMenu.Item id="child" onSelect={onSelect}>
+            {(_, p) => item(p)}
+          </SideMenu.Item>
+        </SideMenu.SubMenu>
+      </SideMenu>,
+    )
+    await user.click(screen.getByText('Parent'))
+    expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'false')
+    return { user, onSelect }
+  }
+
+  const button = (p: ItemProps) => <button {...p}>Child</button>
+  const link = (p: ItemProps) => (
+    <a href="#child" {...p}>
+      Child
+    </a>
+  )
+
+  it.each([
+    ['button', button],
+    ['link', link],
+  ])('closes the sheet on click, Enter and Space: %s', async (_, item) => {
+    const { user, onSelect } = await renderOpenSheet(item)
+    await user.click(screen.getByText('Child'))
+    expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByText('Parent')).toHaveFocus()
+
+    for (const key of ['{Enter}', ' ']) {
+      await user.click(screen.getByText('Parent'))
+      await user.tab()
+      expect(screen.getByText('Child')).toHaveFocus()
+      await user.keyboard(key)
+      expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'true')
+      expect(screen.getByText('Parent')).toHaveFocus()
+    }
+    expect(onSelect).toHaveBeenCalledTimes(3)
+  })
+
+  it('closes the sheet when the click is preventDefault-ed: the item was selected all the same', async () => {
+    const { user } = await renderOpenSheet((p) => (
+      <a
+        href="#child"
+        {...p}
+        onClick={(e) => {
+          e.preventDefault()
+          p.onClick(e)
+        }}
+      >
+        Child
+      </a>
+    ))
+    await user.click(screen.getByText('Child'))
+    expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it.each(['ctrlKey', 'metaKey', 'shiftKey', 'altKey'])(
+    'a %s click closes the sheet from a button but not from a link, which opens elsewhere',
+    async (modifier) => {
+      await renderOpenSheet((p) => (
+        <>
+          {link(p)}
+          <button {...p}>Button</button>
+        </>
+      ))
+      fireEvent.click(screen.getByText('Child'), { [modifier]: true })
+      expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'false')
+      fireEvent.click(screen.getByText('Button'), { [modifier]: true })
+      expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'true')
+    },
+  )
+
+  it.each([{ disabled: true }, { 'aria-disabled': true }])(
+    'a disabled item leaves the sheet open: %o',
+    async (disabled) => {
+      const { user } = await renderOpenSheet((p) => (
+        <button {...p} {...disabled}>
+          Child
+        </button>
+      ))
+      await user.click(screen.getByText('Child'))
+      expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'false')
+    },
+  )
 })

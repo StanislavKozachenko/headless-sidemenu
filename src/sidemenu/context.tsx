@@ -25,6 +25,8 @@ export interface SideMenuContextValue {
   openSubMenu: (id: string) => void
   /** Closes a SubMenu together with everything open inside it. No-op if it isn't open. */
   closeSubMenu: (id: string) => void
+  /** Closes every open SubMenu. */
+  closeAllSubMenus: () => void
 }
 
 const SideMenuContext = createContext<SideMenuContextValue | null>(null)
@@ -134,8 +136,10 @@ export function SideMenuProvider({
       // Wide accordion: exactly the SubMenus on the way to activeId are expanded.
       setOpenPath(activePath)
     } else if (isMobile) {
-      // A sheet closes once an item anywhere inside it was selected. Selecting a nested SubMenu
-      // through its own onSelect only expands / collapses it, so the sheet stays.
+      // A sheet closes once activeId moves to an item anywhere inside it. useSideMenuItem closes it
+      // on the selection itself; this covers the changes made elsewhere, e.g. browser history.
+      // Selecting a nested SubMenu through its own onSelect only expands / collapses it, so the
+      // sheet stays.
       const isItem = activePath === activeAncestors
       if (isItem && activeAncestors.length > 0 && activeAncestors[0] === openPath[0]) {
         setOpenPath(EMPTY_PATH)
@@ -176,6 +180,8 @@ export function SideMenuProvider({
     })
   }, [])
 
+  const closeAllSubMenus = useCallback(() => setOpenPath(EMPTY_PATH), [])
+
   const activeAncestorIds = useMemo(() => new Set(activeAncestors), [activeAncestors])
 
   const value = useMemo<SideMenuContextValue>(
@@ -190,6 +196,7 @@ export function SideMenuProvider({
       openPath,
       openSubMenu,
       closeSubMenu,
+      closeAllSubMenus,
     }),
     [
       activeId,
@@ -202,6 +209,7 @@ export function SideMenuProvider({
       openPath,
       openSubMenu,
       closeSubMenu,
+      closeAllSubMenus,
     ],
   )
 

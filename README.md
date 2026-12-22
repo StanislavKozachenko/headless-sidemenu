@@ -100,7 +100,9 @@ everything inside it.
   and the parent flyout stays open while the pointer or focus is in the nested one.
 - **Mobile** — the top-level submenu is the bottom sheet. A nested one toggles on tap and stays open
   when you tap elsewhere in the sheet, so draw it as an inline list (the demo does). Selecting an
-  item at any depth closes the whole sheet.
+  item at any depth closes the whole sheet, even if that item is already active. An
+  `aria-disabled` item, or a link opened with a modifier key (e.g. in a new tab), doesn't close it
+  unless `activeId` changes.
 
 Ids must be unique across the whole menu, not just within one submenu.
 
