@@ -13,7 +13,7 @@ plain `useState`, etc.) without friction.
 - **Headless** — logic and ARIA/keyboard handling live in the library; all styling lives in the
   consumer (see `src/demo` for a Tailwind-styled example).
 - **Narrow/wide width modes**, with submenus rendered as a flyout (narrow) or an inline accordion
-  (wide) — plus a bottom-tab-bar + bottom-sheet layout below `mobileBreakpoint`.
+  (wide), nested to any depth — plus a bottom-tab-bar + bottom-sheet layout below `mobileBreakpoint`.
 - **Router-agnostic** — `src/sidemenu/**` never imports a router (lint-enforced). `activeId` is
   just a prop; the demo shows the same menu driven by both React Router and plain `useState`.
 
@@ -58,6 +58,32 @@ wraps `SideMenu` in a product-level `RouterMenu` that owns `useLocation`/`useNav
 `RouterLayout` just writes `<RouterMenu.Item to="/clients/list" label="List" />` — no ids, no router
 hooks, no manual path map.
 
+### Nested submenus
+
+A `<SideMenu.SubMenu>` can contain another one, to any depth:
+
+```tsx
+<SideMenu.SubMenu id="inventory" trigger={(_, p) => <button {...p}>Inventory</button>}>
+  <SideMenu.Item id="products">{(_, p) => <button {...p}>Products</button>}</SideMenu.Item>
+  <SideMenu.SubMenu id="warehouses" trigger={(_, p) => <button {...p}>Warehouses</button>}>
+    <SideMenu.Item id="north">{(_, p) => <button {...p}>North</button>}</SideMenu.Item>
+  </SideMenu.SubMenu>
+</SideMenu.SubMenu>
+```
+
+One path is open at a time: opening a submenu closes its open sibling, and closing a submenu closes
+everything inside it.
+
+- **Wide** — a nested accordion. All submenus around `activeId` are expanded on load and after
+  navigation.
+- **Narrow** — a nested flyout opens next to the item that triggers it, on hover, click or `Enter`,
+  and the parent flyout stays open while the pointer or focus is in the nested one.
+- **Mobile** — the top-level submenu is the bottom sheet. A nested one toggles on tap and stays open
+  when you tap elsewhere in the sheet, so draw it as an inline list (the demo does). Selecting an
+  item at any depth closes the whole sheet.
+
+Ids must be unique across the whole menu, not just within one submenu.
+
 ### Mobile breakpoint
 
 The menu uses its mobile layout on viewports up to `mobileBreakpoint` px wide. The value is inclusive,
@@ -75,14 +101,15 @@ The menu follows the WAI-ARIA APG
 pattern — a `<nav>` with a list of buttons, not `role="menu"` — so there is no roving tabindex:
 every visible item is a regular tab stop.
 
-| Key               | Behaviour                                                                                                         |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `Tab`             | Moves through the items, into an open submenu, and out again. Leaving a flyout / bottom sheet this way closes it. |
-| `Enter` / `Space` | Selects an item (`onSelect`); on a submenu trigger, toggles the submenu.                                          |
-| `Escape`          | Closes the open submenu and returns focus to its trigger — from the trigger itself or from any item inside it.    |
+| Key               | Behaviour                                                                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Tab`             | Moves through the items, into an open submenu, and out again. Leaving a flyout / bottom sheet this way closes it.                                       |
+| `Enter` / `Space` | Selects an item (`onSelect`); on a submenu trigger, toggles the submenu.                                                                                |
+| `Escape`          | Closes the open submenu and returns focus to its trigger — from the trigger itself or from any item inside it. In nested submenus, one level per press. |
 
 If a submenu closes while focus is still inside it — an item in the mobile bottom sheet was
-selected, the flyout's hover timer ran out — focus goes back to its trigger rather than being lost.
+selected, the flyout's hover timer ran out — focus goes back to its trigger rather than being lost. If several nested submenus close at
+once, that is the outermost one's trigger.
 
 What the props you spread already carry:
 

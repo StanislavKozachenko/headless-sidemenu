@@ -28,14 +28,24 @@ export interface UseSideMenuSubMenuResult {
   contentProps: SubMenuContentProps
 }
 
+// One Escape closes one level. The keydown bubbles from a nested SubMenu through the content of
+// every SubMenu around it; the innermost open one claims the event. (Neither stopPropagation nor
+// defaultPrevented, so handlers outside the menu and inside the items keep working as they are.)
+const claimedEscapes = new WeakSet<Event>()
+function claimEscape(e: KeyboardEvent): boolean {
+  if (claimedEscapes.has(e.nativeEvent)) return false
+  claimedEscapes.add(e.nativeEvent)
+  return true
+}
+
 export function useSideMenuSubMenu(
   id: string,
   onSelect?: (id: string) => void,
   placement: Placement = 'right-start',
 ): UseSideMenuSubMenuResult {
-  const { activeId, widthMode, isMobile, activeAncestorIds, openSubMenuId, setOpenSubMenuId } =
+  const { activeId, widthMode, isMobile, activeAncestorIds, openPath, openSubMenu, closeSubMenu } =
     useSideMenuContext('useSideMenuSubMenu')
-  useNodeRegistration(id)
+  const isNested = useNodeRegistration(id, true) !== null
   // Ties the trigger to its content (aria-controls) — `id` itself is caller-supplied and isn't
   // guaranteed to be a valid/unique DOM id (RouterMenu uses route paths, for one).
   const contentId = useId()
@@ -43,9 +53,15 @@ export function useSideMenuSubMenu(
   const isActive = activeId === id
   const hasActiveDescendant = activeAncestorIds.has(id)
 
-  // openSubMenuId is the single source of truth — the provider keeps it synced to whichever
-  // SubMenu contains activeId, and manual open/close (below) updates it directly too.
-  const isExpanded = openSubMenuId === id
+  // openPath is the single source of truth — the provider keeps it synced to the SubMenus
+  // containing activeId, and manual open/close (below) updates it directly too.
+  const isExpanded = openPath.includes(id)
+
+  // A popup closes once the pointer or focus goes elsewhere; inline content doesn't. The wide
+  // accordion is inline, and so is a SubMenu nested in a mobile sheet: the sheet is the popup.
+  // Closing the nested one on pointerdown would shift the sheet's items from under the finger
+  // before the tap registers.
+  const isPopup = widthMode === 'narrow' && !(isMobile && isNested)
 
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(closeTimeoutRef.current), [])
@@ -59,25 +75,25 @@ export function useSideMenuSubMenu(
 
   const open = useCallback(() => {
     clearTimeout(closeTimeoutRef.current)
-    setOpenSubMenuId(id)
-  }, [id, setOpenSubMenuId])
+    openSubMenu(id)
+  }, [id, openSubMenu])
 
   const close = useCallback(() => {
     clearTimeout(closeTimeoutRef.current)
-    // Only clear if we're still the open one — a stale close-timeout shouldn't be able to
-    // evict a different SubMenu that opened in the meantime.
-    setOpenSubMenuId((prev) => (prev === id ? null : prev))
-  }, [id, setOpenSubMenuId])
+    // A no-op unless we're still open — a stale close-timeout can't evict a different SubMenu
+    // that opened in the meantime.
+    closeSubMenu(id)
+  }, [id, closeSubMenu])
 
   const scheduleClose = useCallback(() => {
     clearTimeout(closeTimeoutRef.current)
     closeTimeoutRef.current = setTimeout(close, HOVER_CLOSE_DELAY_MS)
   }, [close])
 
-  // Popups (narrow flyout, mobile sheet) close on an outside click. Wide mode's accordion is
-  // inline content, not a popup, so it's exempt.
+  // Popups (narrow flyout, mobile sheet) close on an outside click. A nested flyout is inside its
+  // parent's content, so a click in it is not outside the parent.
   useEffect(() => {
-    if (!isExpanded || widthMode === 'wide') return
+    if (!isExpanded || !isPopup) return
     const handlePointerDown = (e: PointerEvent) => {
       const target = e.target as Node
       if (refs.reference.current instanceof Node && refs.reference.current.contains(target)) return
@@ -86,13 +102,15 @@ export function useSideMenuSubMenu(
     }
     document.addEventListener('pointerdown', handlePointerDown)
     return () => document.removeEventListener('pointerdown', handlePointerDown)
-  }, [isExpanded, widthMode, close, refs.reference, refs.floating])
+  }, [isExpanded, isPopup, close, refs.reference, refs.floating])
 
   // A SubMenu can close while focus is still inside it — an item in a mobile sheet was selected,
   // the hover-close timer ran out, the pointer went down elsewhere. Its content turns `inert` on
   // that very commit and the browser would drop focus to <body>, so a keyboard / screen-reader
   // user loses their place. Hand focus back to the trigger instead. Runs as a layout effect:
-  // right after the commit, before the browser gets to blur the now-inert element.
+  // right after the commit, before the browser gets to blur the now-inert element. When several
+  // nested SubMenus close at once, the inner triggers are inside content that is now inert too, so
+  // only the outermost of them takes the focus.
   const wasExpandedRef = useRef(isExpanded)
   // Set when the close was caused by focus already moving on (see handleBlur) — it must not be
   // pulled back.
@@ -108,7 +126,8 @@ export function useSideMenuSubMenu(
     if (
       content instanceof HTMLElement &&
       trigger instanceof HTMLElement &&
-      content.contains(document.activeElement)
+      content.contains(document.activeElement) &&
+      !trigger.closest('[inert]')
     ) {
       trigger.focus()
     }
@@ -134,7 +153,7 @@ export function useSideMenuSubMenu(
         e.preventDefault()
         toggle()
         onSelect?.(id)
-      } else if (e.key === 'Escape' && isExpanded) {
+      } else if (e.key === 'Escape' && isExpanded && claimEscape(e)) {
         e.preventDefault()
         close()
         // Return focus to the trigger — outside-click closes skip this, focus already moved.
@@ -148,7 +167,7 @@ export function useSideMenuSubMenu(
   // keydown bubbles up here from whatever is focused inside the content.
   const handleContentKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || !isExpanded) return
+      if (e.key !== 'Escape' || !isExpanded || !claimEscape(e)) return
       e.preventDefault()
       close()
       ;(refs.reference.current as HTMLElement | null)?.focus()
@@ -162,7 +181,7 @@ export function useSideMenuSubMenu(
   // pointerdown listener above already covers) — not a reason to close.
   const handleBlur = useCallback(
     (e: FocusEvent) => {
-      if (!isExpanded || widthMode === 'wide') return
+      if (!isExpanded || !isPopup) return
       const next = e.relatedTarget
       if (!(next instanceof Node)) return
       if (refs.reference.current instanceof Node && refs.reference.current.contains(next)) return
@@ -170,7 +189,7 @@ export function useSideMenuSubMenu(
       focusLeftRef.current = true
       close()
     },
-    [isExpanded, widthMode, close, refs.reference, refs.floating],
+    [isExpanded, isPopup, close, refs.reference, refs.floating],
   )
 
   const handleMouseEnter = useCallback(() => {

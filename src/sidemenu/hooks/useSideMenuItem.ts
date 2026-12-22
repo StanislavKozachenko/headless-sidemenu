@@ -17,7 +17,7 @@ export function useSideMenuItem(
   onSelect?: (id: string) => void,
 ): UseSideMenuItemResult {
   const { activeId, widthMode, isMobile } = useSideMenuContext('useSideMenuItem')
-  useNodeRegistration(id)
+  useNodeRegistration(id, false)
 
   const isActive = activeId === id
 

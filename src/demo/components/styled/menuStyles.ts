@@ -2,7 +2,7 @@ import type { WidthMode } from '../../../sidemenu'
 
 export const FLYOUT_CLASS =
   // Narrow-mode flyout: a small floating card next to the trigger icon.
-  'w-40 space-y-1 rounded-lg border border-gray-200 bg-white p-2 shadow-lg aria-hidden:hidden ' +
+  'w-48 space-y-1 rounded-lg border border-gray-200 bg-white p-2 shadow-lg aria-hidden:hidden ' +
   // Wide-mode accordion: plain nested list, no card chrome.
   'data-[width-mode=wide]:w-auto data-[width-mode=wide]:space-y-0.5 data-[width-mode=wide]:rounded-none ' +
   'data-[width-mode=wide]:border-0 data-[width-mode=wide]:bg-transparent data-[width-mode=wide]:p-0 ' +
@@ -14,6 +14,18 @@ export const FLYOUT_CLASS =
   'data-[mobile=true]:rounded-t-2xl data-[mobile=true]:rounded-b-none data-[mobile=true]:border-x-0 ' +
   'data-[mobile=true]:border-b-0 data-[mobile=true]:p-3 data-[mobile=true]:pb-6 data-[mobile=true]:z-30 ' +
   'data-[mobile=true]:shadow-[0_0_0_9999px_rgba(0,0,0,0.4)]'
+
+/**
+ * A submenu nested in another one. Narrow: a second card next to the first. Wide and mobile: an
+ * indented inline list (on mobile it expands inside the parent's sheet, not as a second sheet).
+ */
+export const NESTED_FLYOUT_CLASS =
+  'w-48 space-y-1 rounded-lg border border-gray-200 bg-white p-2 shadow-lg aria-hidden:hidden ' +
+  'data-[width-mode=wide]:ml-4 data-[width-mode=wide]:w-auto data-[width-mode=wide]:space-y-0.5 ' +
+  'data-[width-mode=wide]:rounded-none data-[width-mode=wide]:border-0 data-[width-mode=wide]:p-0 ' +
+  'data-[width-mode=wide]:pt-0.5 data-[width-mode=wide]:shadow-none ' +
+  'data-[mobile=true]:ml-4 data-[mobile=true]:w-auto data-[mobile=true]:rounded-none ' +
+  'data-[mobile=true]:border-0 data-[mobile=true]:p-0 data-[mobile=true]:pt-1 data-[mobile=true]:shadow-none'
 
 /** Mobile: fixed bottom tab bar. Desktop (md:): side column, narrow/wide via widthMode. */
 export function menuContainerClassName(widthMode: WidthMode): string {

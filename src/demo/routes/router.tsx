@@ -26,6 +26,14 @@ export const router = createHashRouter([
           { path: 'products', element: <PageStub title="Inventory / Products" /> },
           { path: 'orders', element: <PageStub title="Inventory / Orders" /> },
           { path: 'suppliers', element: <PageStub title="Inventory / Suppliers" /> },
+          {
+            path: 'warehouses',
+            children: [
+              { index: true, element: <Navigate to="/inventory/warehouses/north" replace /> },
+              { path: 'north', element: <PageStub title="Inventory / Warehouses / North" /> },
+              { path: 'south', element: <PageStub title="Inventory / Warehouses / South" /> },
+            ],
+          },
         ],
       },
       { path: 'reports', element: <PageStub title="Reports" /> },

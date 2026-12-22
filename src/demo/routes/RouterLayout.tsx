@@ -20,6 +20,10 @@ export function RouterLayout() {
           <RouterMenu.Item to="/inventory/products" label="Products" />
           <RouterMenu.Item to="/inventory/orders" label="Orders" />
           <RouterMenu.Item to="/inventory/suppliers" label="Suppliers" />
+          <RouterMenu.Group label="Warehouses">
+            <RouterMenu.Item to="/inventory/warehouses/north" label="North" />
+            <RouterMenu.Item to="/inventory/warehouses/south" label="South" />
+          </RouterMenu.Group>
         </RouterMenu.Group>
 
         <RouterMenu.Item to="/reports" icon={BarChart2} label="Reports" />
