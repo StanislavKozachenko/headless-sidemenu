@@ -151,6 +151,9 @@ export function useSideMenuSubMenu(
     (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
+        // A held key repeats keydown. Besides flipping the submenu back and forth, a repeat can come
+        // from a press that began on an item: selecting it closed the sheet and moved focus here.
+        if (e.repeat) return
         toggle()
         onSelect?.(id)
       } else if (e.key === 'Escape' && isExpanded && claimEscape(e)) {
