@@ -32,9 +32,9 @@ export interface UseSideMenuSubMenuResult {
 // every SubMenu around it; the innermost open one claims the event. (Neither stopPropagation nor
 // defaultPrevented, so handlers outside the menu and inside the items keep working as they are.)
 const claimedEscapes = new WeakSet<Event>()
-function claimEscape(e: KeyboardEvent): boolean {
-  if (claimedEscapes.has(e.nativeEvent)) return false
-  claimedEscapes.add(e.nativeEvent)
+function claimEscape(e: Event): boolean {
+  if (claimedEscapes.has(e)) return false
+  claimedEscapes.add(e)
   return true
 }
 
@@ -104,6 +104,19 @@ export function useSideMenuSubMenu(
     return () => document.removeEventListener('pointerdown', handlePointerDown)
   }, [isExpanded, isPopup, close, refs.reference, refs.floating])
 
+  // A flyout opened by hover leaves focus where it was, so Escape never reaches the key handlers
+  // below. It still has to dismiss the flyout without the pointer moving (WCAG 1.4.13). Focus is
+  // elsewhere and stays there.
+  const isInnermostOpen = openPath.at(-1) === id
+  useEffect(() => {
+    if (!isInnermostOpen || widthMode === 'wide') return
+    const handleKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape' && claimEscape(e)) close()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isInnermostOpen, widthMode, close])
+
   // A SubMenu can close while focus is still inside it — an item in a mobile sheet was selected,
   // the hover-close timer ran out, the pointer went down elsewhere. Its content turns `inert` on
   // that very commit and the browser would drop focus to <body>, so a keyboard / screen-reader
@@ -156,7 +169,7 @@ export function useSideMenuSubMenu(
         if (e.repeat) return
         toggle()
         onSelect?.(id)
-      } else if (e.key === 'Escape' && isExpanded && claimEscape(e)) {
+      } else if (e.key === 'Escape' && isExpanded && claimEscape(e.nativeEvent)) {
         e.preventDefault()
         close()
         // Return focus to the trigger — outside-click closes skip this, focus already moved.
@@ -170,7 +183,7 @@ export function useSideMenuSubMenu(
   // keydown bubbles up here from whatever is focused inside the content.
   const handleContentKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || !isExpanded || !claimEscape(e)) return
+      if (e.key !== 'Escape' || !isExpanded || !claimEscape(e.nativeEvent)) return
       e.preventDefault()
       close()
       ;(refs.reference.current as HTMLElement | null)?.focus()
