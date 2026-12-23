@@ -102,6 +102,26 @@ describe('mobile', () => {
     expect(screen.getByText('Parent')).toHaveFocus()
   })
 
+  it('holding Enter on an item closes the sheet without reopening it', async () => {
+    mockMobile(true)
+    const user = userEvent.setup()
+    render(
+      <SideMenu activeId={null}>
+        <SideMenu.SubMenu id="parent" trigger={(_, p) => <button {...p}>Parent</button>}>
+          <SideMenu.Item id="child">{(_, p) => <button {...p}>Child</button>}</SideMenu.Item>
+        </SideMenu.SubMenu>
+      </SideMenu>,
+    )
+    const trigger = screen.getByText('Parent')
+    await user.click(trigger)
+    screen.getByText('Child').focus()
+    fireEvent.keyDown(screen.getByText('Child'), { key: 'Enter' })
+    expect(trigger).toHaveFocus()
+    // The key is still down, and its repeats now go to the trigger.
+    fireEvent.keyDown(trigger, { key: 'Enter', repeat: true })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('a SubMenu with its own onSelect stays open after tapping its own trigger', async () => {
     mockMobile(true)
     const user = userEvent.setup()
