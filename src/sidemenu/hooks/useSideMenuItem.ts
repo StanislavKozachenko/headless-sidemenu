@@ -51,7 +51,8 @@ export function useSideMenuItem(
         // select the item without ever navigating.
         if (e.key === 'Enter' && isLink(e.currentTarget)) return
         e.preventDefault()
-        handleSelect(e)
+        // A held key repeats keydown; one press selects once.
+        if (!e.repeat) handleSelect(e)
       }
     },
     [handleSelect],
