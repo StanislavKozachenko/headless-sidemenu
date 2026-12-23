@@ -123,11 +123,11 @@ The menu follows the WAI-ARIA APG
 pattern — a `<nav>` with a list of buttons, not `role="menu"` — so there is no roving tabindex:
 every visible item is a regular tab stop.
 
-| Key               | Behaviour                                                                                                                                               |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Tab`             | Moves through the items, into an open submenu, and out again. Leaving a flyout / bottom sheet this way closes it.                                       |
-| `Enter` / `Space` | Selects an item (`onSelect`); on a submenu trigger, toggles the submenu.                                                                                |
-| `Escape`          | Closes the open submenu and returns focus to its trigger — from the trigger itself or from any item inside it. In nested submenus, one level per press. |
+| Key               | Behaviour                                                                                                                                                                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Tab`             | Moves through the items, into an open submenu, and out again. Leaving a flyout / bottom sheet this way closes it.                                                                                                          |
+| `Enter` / `Space` | Selects an item (`onSelect`); on a submenu trigger, toggles the submenu.                                                                                                                                                   |
+| `Escape`          | Closes the open submenu and returns focus to its trigger — from the trigger itself or from any item inside it. In nested submenus, one level per press. A flyout opened by hover closes too, and focus stays where it was. |
 
 If a submenu closes while focus is still inside it — an item in the mobile bottom sheet was
 selected, the flyout's hover timer ran out — focus goes back to its trigger rather than being lost. If several nested submenus close at

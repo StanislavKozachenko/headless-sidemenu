@@ -265,6 +265,38 @@ describe.each<WidthMode>(['narrow', 'wide'])('nested submenus: keyboard, %s', (m
   })
 })
 
+describe('Escape while focus is outside the menu', () => {
+  it('closes flyouts opened by hover, one level per press, and leaves focus alone', async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <Menu mode="narrow" />
+        <input aria-label="search" />
+      </>,
+    )
+    const input = screen.getByLabelText('search')
+    input.focus()
+    fireEvent.mouseEnter(screen.getByText('a'))
+    fireEvent.mouseEnter(screen.getByText('b'))
+    expect(screen.getByText('b')).toHaveAttribute('aria-expanded', 'true')
+
+    await user.keyboard('{Escape}')
+    expect(screen.getByText('b')).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByText('a')).toHaveAttribute('aria-expanded', 'true')
+
+    await user.keyboard('{Escape}')
+    expect(screen.getByText('a')).toHaveAttribute('aria-expanded', 'false')
+    expect(input).toHaveFocus()
+  })
+
+  it('does not collapse the wide accordion', async () => {
+    const user = userEvent.setup()
+    render(<Menu mode="wide" activeId="b1" />)
+    await user.keyboard('{Escape}')
+    expect(screen.getByText('b')).toHaveAttribute('aria-expanded', 'true')
+  })
+})
+
 describe('nested submenus: switching modes', () => {
   it('wide to narrow closes everything, narrow to wide expands the whole active branch', () => {
     render(<Menu activeId="c1" />)
