@@ -13,6 +13,7 @@ export const FLYOUT_CLASS =
   'data-[mobile=true]:left-auto data-[mobile=true]:w-full data-[mobile=true]:space-y-1 ' +
   'data-[mobile=true]:rounded-t-2xl data-[mobile=true]:rounded-b-none data-[mobile=true]:border-x-0 ' +
   'data-[mobile=true]:border-b-0 data-[mobile=true]:p-3 data-[mobile=true]:pb-6 data-[mobile=true]:z-30 ' +
+  'data-[mobile=true]:max-h-dvh data-[mobile=true]:overflow-y-auto ' +
   'data-[mobile=true]:shadow-[0_0_0_9999px_rgba(0,0,0,0.4)]'
 
 /**
@@ -35,6 +36,7 @@ export function menuContainerClassName(widthMode: WidthMode): string {
     '[&>ul]:flex [&>ul]:w-full [&>ul]:flex-row [&>ul]:items-center [&>ul]:justify-around [&>ul]:gap-1 ' +
     'md:[&>ul]:h-full md:[&>ul]:w-auto md:[&>ul]:flex-col md:[&>ul]:items-stretch md:[&>ul]:justify-start ' +
     'md:transition-[width] ' +
-    (widthMode === 'wide' ? 'md:w-60' : 'md:w-16')
+    // Scrolls only in wide mode: in narrow mode it would clip the flyouts, which stick out sideways.
+    (widthMode === 'wide' ? 'md:w-60 md:overflow-y-auto' : 'md:w-16')
   )
 }
