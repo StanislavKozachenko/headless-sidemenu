@@ -92,7 +92,7 @@ export interface SideMenuSubMenuProps {
   onSelect?: (id: string) => void
   trigger: RenderChildren<ItemRenderState, SubMenuTriggerProps>
   children: ReactNode
-  /** Flyout position in narrow mode (default: 'right-start'). */
+  /** Flyout position in narrow mode (default: 'right-start', or 'left-start' in RTL). */
   placement?: Placement
   /** className for the content `<ul>` — use the `data-width-mode` attribute to style per mode. */
   contentClassName?: string
