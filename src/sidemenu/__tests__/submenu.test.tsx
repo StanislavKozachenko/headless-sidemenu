@@ -64,4 +64,21 @@ describe('submenu', () => {
     await user.click(trigger)
     expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'false')
   })
+  it.each([
+    { tabIndex: -1, hidden: 'false', name: 'stays open: a press on a heading inside focuses it' },
+    { tabIndex: 0, hidden: 'true', name: 'closes: Shift+Tab can move focus to it' },
+  ])('narrow mode: focus moves to a tabIndex=$tabIndex wrapper, $name', ({ tabIndex, hidden }) => {
+    render(
+      <div data-testid="wrapper" tabIndex={tabIndex}>
+        <Menu defaultWidthMode="narrow" />
+      </div>,
+    )
+    const trigger = screen.getByText('Parent')
+    act(() => trigger.focus())
+    fireEvent.keyDown(trigger, { key: 'Enter' })
+    expect(contentOf('Child')).toHaveAttribute('aria-hidden', 'false')
+
+    act(() => screen.getByTestId('wrapper').focus())
+    expect(contentOf('Child')).toHaveAttribute('aria-hidden', hidden)
+  })
 })
