@@ -19,10 +19,19 @@ plain `useState`, etc.) without friction.
 
 ## Install
 
-The package is not on npm yet. Until it is, build a tarball from this repo and install that:
+The package is not published to npm. Install it from GitHub, with the tag of a
+[release](https://github.com/StanislavKozachenko/headless-sidemenu/releases) newer than v1.5.2:
 
 ```bash
-# in a clone of this repo
+npm install "github:StanislavKozachenko/headless-sidemenu#<tag>"
+```
+
+npm builds the package while installing it. Older tags have no such build step: installed this way they
+come without any code. For those, or for a package manager that doesn't run build scripts of
+dependencies, pack a tarball in a clone of this repo and install that:
+
+```bash
+# in the clone
 npm install
 npm pack
 

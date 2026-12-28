@@ -12,7 +12,8 @@
 ## The package
 
 `npm run build` builds the demo into `dist` (deployed to GitHub Pages). `npm run build:lib` builds the
-library into `dist-lib`, which is what the npm package contains. `npm run check:package` packs it,
+library into `dist-lib`, which is what the package contains; the `prepare` script runs it on `npm install`,
+`npm pack` and when a project installs the package from GitHub. `npm run check:package` packs it,
 installs the tarball in a temporary project with the lowest supported React, type-checks against it
 and renders it in Node; CI runs it too. Pass a version to try another React:
 `npm run check:package -- 19`.
