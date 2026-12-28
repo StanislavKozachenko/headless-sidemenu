@@ -202,6 +202,10 @@ export function useSideMenuSubMenu(
       if (!(next instanceof Node)) return
       if (refs.reference.current instanceof Node && refs.reference.current.contains(next)) return
       if (refs.floating.current instanceof Node && refs.floating.current.contains(next)) return
+      // A press on something unfocusable in the content (a heading, padding) moves focus to the
+      // nearest focusable element around it: often a dialog or another `tabindex="-1"` container
+      // the menu is in. Tab can't reach one of those, so focus hasn't moved on.
+      if (next instanceof HTMLElement && next.tabIndex < 0 && next.contains(e.currentTarget)) return
       focusLeftRef.current = true
       close()
     },
