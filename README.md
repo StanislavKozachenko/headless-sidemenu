@@ -144,6 +144,7 @@ What the props you spread already carry:
 
 Items don't have to be buttons: spread `itemProps` on an `<a href>` (or your router's `<Link>`) and
 `Enter` is left to the browser, so the link is followed and `onSelect` runs from the resulting click.
+`Space` clicks the link, with the same result.
 
 The root `<nav>` landmark is named "Sidebar" by default. `<SideMenu>` passes any other prop
 through to that `<nav>`, so `aria-label` (or `aria-labelledby`) renames it — for a localised UI, or

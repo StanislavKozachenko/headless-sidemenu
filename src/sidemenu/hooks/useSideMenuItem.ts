@@ -52,7 +52,11 @@ export function useSideMenuItem(
         if (e.key === 'Enter' && isLink(e.currentTarget)) return
         e.preventDefault()
         // A held key repeats keydown; one press selects once.
-        if (!e.repeat) handleSelect(e)
+        if (e.repeat) return
+        // The browser does nothing on Space for a link. A click selects the item through onClick
+        // and follows the href, so the two can't end up on different pages.
+        if (isLink(e.currentTarget)) (e.currentTarget as HTMLElement).click()
+        else handleSelect(e)
       }
     },
     [handleSelect],
