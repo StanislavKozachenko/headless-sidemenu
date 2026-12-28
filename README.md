@@ -49,27 +49,53 @@ Other scripts: `npm run build`, `npm test`, `npm run lint`, `npm run typecheck`,
 ## Using the component
 
 ```tsx
+import { useState } from 'react'
 import { SideMenu } from 'headless-sidemenu'
 
-function App() {
+export default function App() {
+  const [activeId, setActiveId] = useState('trends')
+
   return (
-    <SideMenu activeId={activeId} onWidthModeChange={setWidthMode}>
+    <SideMenu activeId={activeId} defaultWidthMode="wide">
       <SideMenu.Item id="trends" onSelect={setActiveId}>
-        {(state, itemProps) => <button {...itemProps}>Trends</button>}
+        {(_, itemProps) => <button {...itemProps}>Trends</button>}
       </SideMenu.Item>
 
       <SideMenu.SubMenu
         id="clients"
-        trigger={(state, triggerProps) => <button {...triggerProps}>Clients</button>}
+        contentClassName="submenu"
+        trigger={(_, triggerProps) => <button {...triggerProps}>Clients</button>}
       >
         <SideMenu.Item id="clients-list" onSelect={setActiveId}>
-          {(state, itemProps) => <button {...itemProps}>List</button>}
+          {(_, itemProps) => <button {...itemProps}>List</button>}
         </SideMenu.Item>
       </SideMenu.SubMenu>
+
+      <li>
+        <SideMenu.Toggle>
+          {({ toggleProps }) => <button {...toggleProps}>Wide menu</button>}
+        </SideMenu.Toggle>
+      </li>
     </SideMenu>
   )
 }
 ```
+
+A collapsed submenu stays in the DOM, so your CSS has to hide it. Without this rule it is visible but
+doesn't react to clicks:
+
+```css
+.submenu[aria-hidden='true'] {
+  display: none;
+}
+```
+
+In narrow mode an open submenu is positioned next to its trigger. `overflow: auto` or `hidden` on the
+sidebar clips it, so set those in wide mode only.
+
+The first argument of each render function is the item's state (`isActive`, `hasActiveDescendant`,
+`widthMode`, `isMobile`). The width mode starts as `defaultWidthMode` (`'narrow'` if omitted); to keep it
+in your own state, pass `widthMode` and `onWidthModeChange` instead.
 
 `activeId` is the only piece of state the menu needs from outside — drive it from `useLocation()`,
 `useState`, or anywhere else. `src/demo/components/AppSideMenu.tsx` is the full styled example for
@@ -105,6 +131,12 @@ everything inside it.
   unless `activeId` changes.
 
 Ids must be unique across the whole menu, not just within one submenu.
+
+### Server rendering
+
+The server knows neither the viewport nor which submenu `activeId` is in, so it renders the desktop
+layout with every submenu collapsed. The mobile layout, and in wide mode the submenus around `activeId`,
+appear once the page hydrates.
 
 ### Mobile breakpoint
 
