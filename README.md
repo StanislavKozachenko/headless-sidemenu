@@ -97,7 +97,8 @@ everything inside it.
 - **Wide** — a nested accordion. All submenus around `activeId` are expanded on load and after
   navigation.
 - **Narrow** — a nested flyout opens next to the item that triggers it, on hover, click or `Enter`,
-  and the parent flyout stays open while the pointer or focus is in the nested one.
+  and the parent flyout stays open while the pointer or focus is in the nested one. Flyouts open to
+  the right, or to the left in a right-to-left page; `placement` on a submenu overrides that.
 - **Mobile** — the top-level submenu is the bottom sheet. A nested one toggles on tap and stays open
   when you tap elsewhere in the sheet, so draw it as an inline list (the demo does). Selecting an
   item at any depth closes the whole sheet, even if that item is already active. An

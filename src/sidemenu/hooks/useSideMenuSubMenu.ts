@@ -13,6 +13,7 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
+  useState,
   type FocusEvent,
   type KeyboardEvent,
 } from 'react'
@@ -41,7 +42,7 @@ function claimEscape(e: Event): boolean {
 export function useSideMenuSubMenu(
   id: string,
   onSelect?: (id: string) => void,
-  placement: Placement = 'right-start',
+  placement?: Placement,
 ): UseSideMenuSubMenuResult {
   const { activeId, widthMode, isMobile, activeAncestorIds, openPath, openSubMenu, closeSubMenu } =
     useSideMenuContext('useSideMenuSubMenu')
@@ -67,16 +68,20 @@ export function useSideMenuSubMenu(
   useEffect(() => () => clearTimeout(closeTimeoutRef.current), [])
 
   const middleware = useMemo(() => [offset(8), flip(), shift({ padding: 8 })], [])
+  const [isRtl, setIsRtl] = useState(false)
   const { refs, floatingStyles } = useFloating({
-    placement,
+    placement: placement ?? (isRtl ? 'left-start' : 'right-start'),
     whileElementsMounted: autoUpdate,
     middleware,
   })
 
   const open = useCallback(() => {
     clearTimeout(closeTimeoutRef.current)
+    // Read on every opening: a flyout only opens through here, and the page's direction can change.
+    const trigger = refs.reference.current
+    if (trigger instanceof Element) setIsRtl(getComputedStyle(trigger).direction === 'rtl')
     openSubMenu(id)
-  }, [id, openSubMenu])
+  }, [id, openSubMenu, refs.reference])
 
   const close = useCallback(() => {
     clearTimeout(closeTimeoutRef.current)
