@@ -19,10 +19,19 @@ plain `useState`, etc.) without friction.
 
 ## Install
 
-The package is not on npm yet. Until it is, build a tarball from this repo and install that:
+The package is not published to npm. Install it from GitHub, with the tag of a
+[release](https://github.com/StanislavKozachenko/headless-sidemenu/releases) newer than v1.5.2:
 
 ```bash
-# in a clone of this repo
+npm install "github:StanislavKozachenko/headless-sidemenu#<tag>"
+```
+
+npm builds the package while installing it. Older tags have no such build step: installed this way they
+come without any code. For those, or for a package manager that doesn't run build scripts of
+dependencies, pack a tarball in a clone of this repo and install that:
+
+```bash
+# in the clone
 npm install
 npm pack
 
@@ -123,7 +132,8 @@ everything inside it.
 - **Wide** — a nested accordion. All submenus around `activeId` are expanded on load and after
   navigation.
 - **Narrow** — a nested flyout opens next to the item that triggers it, on hover, click or `Enter`,
-  and the parent flyout stays open while the pointer or focus is in the nested one.
+  and the parent flyout stays open while the pointer or focus is in the nested one. Flyouts open to
+  the right, or to the left in a right-to-left page; `placement` on a submenu overrides that.
 - **Mobile** — the top-level submenu is the bottom sheet. A nested one toggles on tap and stays open
   when you tap elsewhere in the sheet, so draw it as an inline list (the demo does). Selecting an
   item at any depth closes the whole sheet, even if that item is already active. An
@@ -175,6 +185,7 @@ What the props you spread already carry:
 
 Items don't have to be buttons: spread `itemProps` on an `<a href>` (or your router's `<Link>`) and
 `Enter` is left to the browser, so the link is followed and `onSelect` runs from the resulting click.
+`Space` clicks the link, with the same result.
 
 The root `<nav>` landmark is named "Sidebar" by default. `<SideMenu>` passes any other prop
 through to that `<nav>`, so `aria-label` (or `aria-labelledby`) renames it — for a localised UI, or
