@@ -112,6 +112,15 @@ export function SideMenuProvider({
   const activePath =
     activeId && nodes.get(activeId)?.isSubMenu ? [...activeAncestors, activeId] : activeAncestors
 
+  // A SubMenu that unmounted while open can't close itself anymore. Left in the path, it would
+  // stand in for the innermost open one (Escape closes that) and its popup would open by itself
+  // once it mounts again. The wide accordion keeps it: it may come back around the same activeId,
+  // which isn't a change the sync below reacts to.
+  if (layout !== 'wide') {
+    const end = openPath.findIndex((id) => !nodes.has(id))
+    if (end !== -1) setOpenPath(openPath.slice(0, end))
+  }
+
   // Switching layout: whatever was open was opened as the other kind of thing. An expanded
   // accordion must not turn into a flyout / sheet hanging over the page, and going wide brings
   // back the accordion's invariant (every SubMenu containing activeId is expanded).
