@@ -16,6 +16,7 @@ import {
   useState,
   type FocusEvent,
   type KeyboardEvent,
+  type MouseEvent,
 } from 'react'
 import { useSideMenuContext } from '../context.js'
 import { useNodeRegistration } from './useNodeRegistration.js'
@@ -37,6 +38,14 @@ function claimEscape(e: Event): boolean {
   if (claimedEscapes.has(e)) return false
   claimedEscapes.add(e)
   return true
+}
+
+/** Whether a tap caused the mouse event. Only Chromium tells; elsewhere the answer is `false`. */
+function isFromTouch(e: MouseEvent): boolean {
+  const { sourceCapabilities } = e.nativeEvent as globalThis.MouseEvent & {
+    sourceCapabilities?: { firesTouchEvents: boolean } | null
+  }
+  return sourceCapabilities?.firesTouchEvents ?? false
 }
 
 export function useSideMenuSubMenu(
@@ -217,14 +226,23 @@ export function useSideMenuSubMenu(
     [isExpanded, isPopup, close, refs.reference, refs.floating],
   )
 
-  const handleMouseEnter = useCallback(() => {
-    // Mobile has no real hover — a userEvent/browser synthetic hover-before-click would open
-    // it right before the click's own toggle immediately closed it again.
-    if (widthMode === 'narrow' && !isMobile) open()
-  }, [widthMode, isMobile, open])
+  // After a tap on a device that also has a mouse, Chromium reports that the cursor "left" the tapped
+  // element for wherever the mouse was last. That must not close the flyout the tap opened, so
+  // leaving counts only after the mouse itself came in. A tap elsewhere closes it on pointerdown.
+  const isHoveredRef = useRef(false)
+
+  const handleMouseEnter = useCallback(
+    (e: MouseEvent) => {
+      isHoveredRef.current = !isFromTouch(e)
+      // Mobile has no real hover — a userEvent/browser synthetic hover-before-click would open
+      // it right before the click's own toggle immediately closed it again.
+      if (widthMode === 'narrow' && !isMobile) open()
+    },
+    [widthMode, isMobile, open],
+  )
 
   const handleMouseLeave = useCallback(() => {
-    if (widthMode === 'narrow' && !isMobile) scheduleClose()
+    if (isHoveredRef.current && widthMode === 'narrow' && !isMobile) scheduleClose()
   }, [widthMode, isMobile, scheduleClose])
 
   const state: ItemRenderState = { isActive, hasActiveDescendant, widthMode, isMobile }
